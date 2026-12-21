@@ -4,7 +4,7 @@ API_LEVEL ?= 25
 ARCHS ?= arm64-v8a armeabi-v7a x86 x86_64
 ARCH ?= arm64-v8a
 
-VER_NAME ?= 2.0
+VER_NAME ?= 2.0.2
 VER_CODE ?= $(shell echo $$((689 + $$(git -C "$(ROOT_DIR)" rev-list HEAD --count 2>/dev/null || echo 1))))
 COMMIT_HASH ?= $(shell git -C "$(ROOT_DIR)" rev-parse --verify --short HEAD 2>/dev/null || echo unknown)
 
@@ -13,7 +13,7 @@ MIN_KSU_VERSION ?= 10940
 MIN_KSUD_VERSION ?= 11425
 MIN_MAGISK_VERSION ?= 26402
 
-MODULE_ID ?= zygisksu
+MODULE_ID ?= nekozygisk
 MODULE_NAME ?= NekoZygisk
 
 NDK_VERSION ?= 29.0.13113456
