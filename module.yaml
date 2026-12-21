@@ -1,5 +1,10 @@
 schemaVersion: 1
-id: zygisksu
+id: nekozygisk
 name: NekoZygisk
 summary: Standalone Zygisk with per-app gaming stealth, Zero-IPC and M3E WebUI.
 description: README.md
+license: GPL-3.0-or-later
+tags:
+  - zygisk
+  - stealth
+  - webui
