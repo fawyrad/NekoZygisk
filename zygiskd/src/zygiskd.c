@@ -43,8 +43,8 @@ struct rzd_info_payload {
 #define TMP_PATH "/data/adb/nekozygisk"
 #define CONTROLLER_SOCKET TMP_PATH "/init_monitor"
 #define PATH_CP_NAME TMP_PATH "/" LP_SELECT("cp32.sock", "cp64.sock")
-#define ZYGISKD_FILE PATH_MODULES_DIR "/zygisksu/bin/zygiskd" LP_SELECT("32", "64")
-#define ZYGISKD_PATH "/data/adb/modules/zygisksu/bin/zygiskd" LP_SELECT("32", "64")
+#define ZYGISKD_FILE PATH_MODULES_DIR "/nekozygisk/bin/zygiskd" LP_SELECT("32", "64")
+#define ZYGISKD_PATH "/data/adb/modules/nekozygisk/bin/zygiskd" LP_SELECT("32", "64")
 
 #ifdef __aarch64__
   #define ARCH_STR "arm64-v8a"
