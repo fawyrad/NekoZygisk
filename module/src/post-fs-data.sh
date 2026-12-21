@@ -9,6 +9,12 @@ fi
 
 cd "$MODDIR"
 
+# Maintain empty zygisksu provider marker so FinaSU/KSU detect external Zygisk
+if [ ! -f /data/adb/modules/zygisksu/module.prop ]; then
+  mkdir -p /data/adb/modules/zygisksu
+  rm -f /data/adb/modules/zygisksu/disable /data/adb/modules/zygisksu/remove
+fi
+
 if [ "$(which magisk)" ]; then
   for file in ../*; do
     if [ -d "$file" ] && [ -d "$file/zygisk" ] && ! [ -f "$file/disable" ]; then
