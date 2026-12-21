@@ -1,0 +1,5 @@
+schemaVersion: 1
+id: zygisksu
+name: NekoZygisk
+summary: Standalone Zygisk with per-app gaming stealth, Zero-IPC and M3E WebUI.
+description: README.md
