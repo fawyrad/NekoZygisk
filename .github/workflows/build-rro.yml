@@ -1,0 +1,52 @@
+name: Build NekoIsland RRO Presets
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-rro:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Build NekoIslandImmersive.apk (array/immersive_default_app_list)
+        run: |
+          set -euo pipefail
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)
+          PLAT=$(ls -d "$ANDROID_HOME"/platforms/android-* | sort -V | tail -n 1)
+          AAPT2="$BT/aapt2"
+          ZIPALIGN="$BT/zipalign"
+          APKSIGNER="$BT/apksigner"
+          AJAR="$PLAT/android.jar"
+
+          mkdir -p work/imm/res/values out
+          keytool -genkeypair -v -keystore work/neko.jks -alias neko \
+            -keyalg RSA -keysize 2048 -validity 10000 \
+            -storepass neko123 -keypass neko123 \
+            -dname "CN=NekoIsland, O=Neko, C=US"
+
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.oplus.systemui.plugins.nekoisland.immersive" android:versionCode="1" android:versionName="1.0">\n  <overlay android:targetPackage="com.oplus.systemui.plugins" android:isStatic="false" android:priority="910" />\n  <application android:hasCode="false" />\n</manifest>\n' > work/imm/AndroidManifest.xml
+
+          printf '<?xml version="1.0" encoding="utf-8"?>\n<resources>\n  <string-array name="immersive_default_app_list">\n' > work/imm/res/values/arrays.xml
+          for p in \
+            com.tencent.qqmusic com.netease.cloudmusic com.heytap.music \
+            com.spotify.music com.skiy.lane io.github.s1ddhants1.spotxero \
+            com.gavin.mymusic ru.yandex.music com.vkontakte.android \
+            com.google.android.youtube com.google.android.apps.youtube.music \
+            com.soundcloud.android com.apple.android.music com.maxmpz.audioplayer \
+            in.krosbits.musicolet org.telegram.messenger org.thunderdog.challegram \
+            com.aimp.player org.videolan.vlc com.salt.music com.hiby.music; do
+            printf '    <item>%s</item>\n' "$p" >> work/imm/res/values/arrays.xml
+          done
+          printf '  </string-array>\n</resources>\n' >> work/imm/res/values/arrays.xml
+
+          "$AAPT2" compile --dir work/imm/res -o work/imm/res.zip
+          "$AAPT2" link -I "$AJAR" --manifest work/imm/AndroidManifest.xml -o work/imm/unsigned.apk work/imm/res.zip
+          "$ZIPALIGN" -p 4 work/imm/unsigned.apk work/imm/aligned.apk
+          "$APKSIGNER" sign --ks work/neko.jks --ks-pass pass:neko123 --key-pass pass:neko123 --out "out/NekoIslandImmersive.apk" work/imm/aligned.apk
+
+          ls -lh out/
+
+      - name: Upload RRO APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: nekoisland-immersive-rro
+          path: out/*.apk

@@ -1,0 +1,9 @@
+id=${moduleId}
+name=${moduleName}
+version=${versionName}
+versionCode=${versionCode}
+author=@summering
+description=
+banner=banner.jpg
+managedFeatures=kernel_umount
+updateJson=https://nekozygisk.pages.dev/update.json

@@ -1,0 +1,1252 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>NekoZygisk</title>
+  <style>
+    :root{
+      --bg:#09080E;
+      --s1:rgba(22,19,34,.62);
+      --s2:rgba(32,28,50,.72);
+      --s3:rgba(44,38,68,.86);
+      --pri:#C2AEF5;
+      --on-pri:#1F1245;
+      --pri-c:rgba(116,92,188,.34);
+      --pri-line:rgba(194,174,245,.30);
+      --on-pri-c:#EFE9FF;
+      --pri-s:rgba(194,174,245,.13);
+      --txt:#F0EEF6;
+      --sub:#8E88A3;
+      --ok:#7AD8A8;
+      --ok-bg:rgba(122,216,168,.12);
+      --warn:#EBC074;
+      --warn-bg:rgba(235,192,116,.12);
+      --err:#F09A92;
+      --err-bg:rgba(240,154,146,.14);
+      --line:rgba(255,255,255,.09);
+      --line-hi:rgba(255,255,255,.15);
+      --rim:inset 0 1px 0 rgba(255,255,255,.06);
+      --gsh:0 12px 30px rgba(0,0,0,.44);
+      --ease:cubic-bezier(.25,.1,.25,1);
+      --spring:cubic-bezier(.22,1.28,.36,1);
+      --decel:cubic-bezier(.16,1,.3,1);
+    }
+    :root[data-theme="sakura"]{
+      --bg:#0B080A;--s1:rgba(30,20,27,.62);--s2:rgba(44,29,39,.72);--s3:rgba(58,38,52,.86);
+      --pri:#EBA6C0;--on-pri:#4A102A;--pri-c:rgba(148,58,96,.34);--pri-line:rgba(235,166,192,.30);--on-pri-c:#FDEBF2;
+      --pri-s:rgba(235,166,192,.13);--txt:#F4ECF0;--sub:#A18E97;
+    }
+    :root[data-theme="ice"]{
+      --bg:#060A0F;--s1:rgba(16,25,36,.62);--s2:rgba(22,36,52,.72);--s3:rgba(30,48,70,.86);
+      --pri:#82CBEF;--on-pri:#06293D;--pri-c:rgba(42,108,148,.34);--pri-line:rgba(130,203,239,.30);--on-pri-c:#E4F5FE;
+      --pri-s:rgba(130,203,239,.13);--txt:#ECF3F8;--sub:#8196A8;
+    }
+    :root[data-theme="peach"]{
+      --bg:#0D0907;--s1:rgba(32,22,18,.62);--s2:rgba(46,32,26,.72);--s3:rgba(62,42,34,.86);
+      --pri:#EBB292;--on-pri:#4A1D06;--pri-c:rgba(148,74,42,.34);--pri-line:rgba(235,178,146,.30);--on-pri-c:#FDEEE6;
+      --pri-s:rgba(235,178,146,.13);--txt:#F6EFEA;--sub:#A69086;
+    }
+    :root[data-theme="mint"]{
+      --bg:#060B09;--s1:rgba(16,28,24,.62);--s2:rgba(23,40,34,.72);--s3:rgba(32,54,46,.86);
+      --pri:#7EDBB6;--on-pri:#073020;--pri-c:rgba(34,106,80,.34);--pri-line:rgba(126,219,182,.30);--on-pri-c:#E0FAEE;
+      --pri-s:rgba(126,219,182,.13);--txt:#EBF4F0;--sub:#819B90;
+    }
+    :root[data-theme="mono"]{
+      --bg:#08080A;--s1:rgba(22,22,26,.66);--s2:rgba(32,32,38,.74);--s3:rgba(44,44,52,.88);
+      --pri:#D8DBE4;--on-pri:#141518;--pri-c:rgba(90,92,106,.38);--pri-line:rgba(216,219,228,.26);--on-pri-c:#F6F7FA;
+      --pri-s:rgba(216,219,228,.12);--txt:#F2F2F6;--sub:#8E909C;
+    }
+
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    html,body{
+      margin:0;padding:0;width:100%;height:100%;overflow:hidden;
+      background:var(--bg);color:var(--txt);
+      font-family:-apple-system,'SF Pro Display','Inter','Google Sans','Roboto',system-ui,sans-serif;
+      -webkit-font-smoothing:antialiased;
+      transition:background .3s var(--ease), color .3s var(--ease);
+      overscroll-behavior:none;
+    }
+    body{
+      background-image:
+        radial-gradient(ellipse 85% 40% at 15% 0%, color-mix(in srgb,var(--pri) 16%, transparent), transparent 55%),
+        radial-gradient(ellipse 65% 35% at 88% 22%, color-mix(in srgb,var(--pri) 9%, transparent), transparent 55%),
+        radial-gradient(ellipse 75% 40% at 50% 100%, color-mix(in srgb,var(--pri) 7%, transparent), transparent 55%);
+    }
+    .scroll-wrap{
+      width:100%;height:100%;overflow-y:auto;overflow-x:hidden;
+      -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-x:none;
+      padding:calc(16px + env(safe-area-inset-top)) 0 calc(108px + env(safe-area-inset-bottom));
+      scrollbar-width:none;
+    }
+    .scroll-wrap::-webkit-scrollbar{display:none}
+    main{max-width:460px;margin:0 auto;padding:0 16px;overflow-x:hidden}
+    svg{display:block;flex:none}
+
+    @keyframes slideR{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+    @keyframes slideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+    @keyframes headIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+    @keyframes iosRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+    @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.28);opacity:.5}}
+    @keyframes sheen{0%{transform:translateX(-130%) skewX(-22deg)}100%{transform:translateX(260%) skewX(-22deg)}}
+    @keyframes icoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
+    @keyframes chkDraw{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
+    .hero-ico .chk{stroke-dasharray:20;stroke-dashoffset:0;animation:chkDraw .55s var(--decel) .15s both}
+    @keyframes iosJelly{0%{transform:scale(1)}35%{transform:scale(1.07,.93)}70%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
+    @keyframes iosTap{0%{transform:scale(1)}45%{transform:scale(.94)}80%{transform:scale(1.02)}100%{transform:scale(1)}}
+    @keyframes spinOnce{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+    @keyframes icoPop{0%{transform:scale(1)}45%{transform:scale(1.16)}80%{transform:scale(.97)}100%{transform:scale(1)}}
+
+    .top{animation:headIn .36s var(--decel) both}
+    .panel.in-r{animation:slideR .30s var(--decel) both}
+    .panel.in-l{animation:slideL .30s var(--decel) both}
+    .panel .hero{animation:iosRise .38s var(--decel) both}
+    .panel .tile{animation:iosRise .36s var(--decel) both}
+    .panel .tile:nth-child(2){animation-delay:.035s}
+    .panel .tile:nth-child(3){animation-delay:.07s}
+    .panel .tile:nth-child(4){animation-delay:.105s}
+    .panel .sheet,.panel .log{animation:iosRise .38s var(--decel) .05s both}
+    .pop-anim{animation:iosTap .34s var(--spring)}
+    .jelly-anim{animation:iosJelly .38s var(--spring)}
+    .spin-anim svg{animation:spinOnce .55s var(--decel)}
+    .ico-pop{animation:icoPop .34s var(--spring)}
+    .pulling{animation:none !important;transition:none !important;will-change:transform;z-index:5}
+    .pull-back{animation:none !important;transition:transform .46s var(--spring) !important}
+    .hidden{display:none}
+
+    /* Header */
+    .top{display:flex;align-items:center;justify-content:space-between;padding:2px 2px 15px;gap:8px}
+    .brand{display:inline-flex;align-items:center;gap:7px;min-width:0;user-select:none}
+    .brand h1{
+      margin:0;font-family:-apple-system,'SF Pro Display','Google Sans',system-ui,sans-serif;
+      font-size:20px;font-weight:750;letter-spacing:-.5px;white-space:nowrap;
+      background:linear-gradient(135deg, var(--txt) 40%, var(--pri) 100%);
+      -webkit-background-clip:text;background-clip:text;color:transparent;
+    }
+    .ver{
+      font-size:10.5px;font-weight:700;color:var(--pri);letter-spacing:.2px;
+      background:var(--pri-s);border:1px solid var(--pri-line);
+      padding:2px 7px;border-radius:7px;flex:none;
+    }
+    .top-r{display:flex;align-items:center;gap:6px;flex:none}
+    .lang{
+      padding:4px 8px;border-radius:10px;border:1px solid var(--line);
+      background:var(--s1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      color:var(--txt);font:inherit;font-size:10.5px;font-weight:650;cursor:pointer;
+      box-shadow:var(--rim);transition:transform .15s var(--spring), background .16s;
+    }
+    .lang:active{transform:scale(.93);background:var(--s2)}
+    .dots{
+      display:flex;gap:5px;align-items:center;padding:5px 7px;border-radius:10px;
+      background:var(--s1);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      border:1px solid var(--line);box-shadow:var(--rim);
+    }
+    .dot{
+      width:10px;height:10px;border-radius:50%;border:0;cursor:pointer;padding:0;opacity:.52;
+      transition:transform .18s var(--spring), opacity .16s, box-shadow .16s;
+    }
+    .dot.on{opacity:1;transform:scale(1.18);box-shadow:0 0 0 1.5px var(--bg), 0 0 0 3px rgba(255,255,255,.55)}
+    .dot[data-t="amethyst"]{background:#C2AEF5}
+    .dot[data-t="sakura"]{background:#EBA6C0}
+    .dot[data-t="ice"]{background:#82CBEF}
+    .dot[data-t="peach"]{background:#EBB292}
+    .dot[data-t="mint"]{background:#7EDBB6}
+    .dot[data-t="mono"]{background:#C8CBD4}
+
+    /* Hero */
+    .hero{
+      position:relative;overflow:hidden;padding:17px 16px 15px;border-radius:18px;cursor:pointer;margin-bottom:16px;
+      background:
+        radial-gradient(90% 110% at 0% 0%, color-mix(in srgb,var(--pri) 14%, transparent), transparent 60%),
+        var(--s1);
+      backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);
+      color:var(--txt);border:1px solid var(--line-hi);
+      box-shadow:var(--rim), 0 12px 28px rgba(0,0,0,.42);
+      transition:transform .18s var(--spring);
+    }
+    .hero.bad{background:rgba(78,30,34,.72);color:#FFDAD6;border-color:rgba(240,154,146,.28)}
+    .hero-sheen{
+      position:absolute;inset:0;width:42%;pointer-events:none;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
+      transform:translateX(-130%) skewX(-22deg);
+    }
+    .hero.shine .hero-sheen{animation:sheen .8s var(--ease) forwards}
+    .hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+    .hero-ico{
+      width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;
+      overflow:hidden;padding:0;
+      background:var(--pri-s);border:1px solid var(--pri-line);color:var(--pri);
+    }
+    .hero-ico img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+    .hero.bad .hero-ico{color:#FFDAD6;border-color:rgba(255,180,171,.3);background:rgba(120,40,45,.45);box-shadow:none}
+    .hero-h{font-size:16.5px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
+    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;animation:pulseDot 2.4s ease-in-out infinite}
+    .hero.bad .live-dot{background:var(--err);animation:none}
+    .hero-p{font-size:12px;color:var(--sub);margin-top:2px}
+    .hero.bad .hero-p{color:rgba(255,218,214,.8)}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+    .htag{
+      font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;
+      background:rgba(10,9,16,.38);border:1px solid rgba(255,255,255,.09);color:rgba(240,238,246,.88);
+    }
+
+    /* Section Header */
+    .sec{
+      margin:0 4px 8px;font-size:11px;font-weight:650;color:var(--sub);
+      text-transform:uppercase;letter-spacing:.7px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .sec span{font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;opacity:.82}
+
+    /* Balanced Horizontal 2x2 Environment Grid */
+    .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+    .tile{
+      position:relative;
+      background:var(--s1);
+      backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
+      border-radius:15px;padding:11px 12px;border:1px solid var(--line);box-shadow:var(--rim);
+      display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;
+      transition:transform .16s var(--spring), background .18s;
+    }
+    .tile:active{transform:scale(.97);background:var(--s2)}
+    .tile > div:last-child{min-width:0;flex:1}
+    .tico{
+      width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
+      background:rgba(255,255,255,.04);color:var(--sub);border:1px solid var(--line);
+    }
+    .tico.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(122,216,168,.16)}
+    .tico.warn{background:var(--warn-bg);color:var(--warn);border-color:rgba(235,192,116,.18)}
+    .tico.err{background:var(--err-bg);color:var(--err);border-color:rgba(240,154,146,.18)}
+    .tico.pri{background:var(--pri-s);color:var(--pri);border-color:var(--pri-line)}
+    .tval{font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tval.ok{color:var(--ok)}
+    .tval.warn{color:var(--warn)}
+    .tval.err{color:var(--err)}
+    .tlbl{font-size:10.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+    /* Cohesive Glass Sheet */
+    .sheet{
+      border-radius:14px;overflow:hidden;margin-bottom:16px;
+      background:var(--s1);
+      backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
+      border:1px solid var(--line);box-shadow:var(--rim);
+    }
+    .row{
+      display:flex;align-items:center;justify-content:space-between;gap:12px;
+      padding:12.5px 15px;position:relative;
+    }
+    .row:not(:last-child)::after{
+      content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:rgba(255,255,255,.06);
+    }
+    label.row{cursor:pointer;transition:background .28s var(--decel), transform .24s var(--spring)}
+    label.row:active{background:rgba(255,255,255,.075);transform:scale(.992);transition:background .06s, transform .08s}
+    .adv-det{margin-bottom:16px}
+    .adv-det > summary{
+      list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
+      padding:12px 15px;border-radius:16px;font-size:12.5px;font-weight:600;color:var(--sub);
+      background:var(--s1);border:1px solid var(--line);box-shadow:var(--rim);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      transition:color .18s, background .18s;user-select:none;
+    }
+    .adv-det > summary::-webkit-details-marker{display:none}
+    .adv-det[open] > summary{color:var(--txt);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
+    .adv-det > summary svg{transition:transform .24s var(--spring)}
+    .adv-det[open] > summary svg{transform:rotate(180deg);color:var(--pri)}
+    .adv-det .sheet{margin-bottom:0;border-top-left-radius:0;border-top-right-radius:0;border-top-color:rgba(255,255,255,.05)}
+    .rl{display:flex;align-items:center;gap:11px;min-width:0}
+    .rico{
+      width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05);color:var(--pri);
+      border:1px solid rgba(255,255,255,.07);display:grid;place-items:center;flex:none;
+    }
+    .aico{
+      width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--pri);
+      border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;flex:none;overflow:hidden;font-size:14px;font-weight:700;
+    }
+    .aico img{width:100%;height:100%;object-fit:cover;display:block}
+    .rt{min-width:0}
+    .rn{font-size:13.8px;font-weight:550;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rd{font-size:11.3px;color:var(--sub);margin-top:1.5px;line-height:1.3}
+
+    /* Strict Compact Glass Switch (no glow) */
+    .sw{position:relative;width:42px;height:23px;flex:none}
+    .sw input{position:absolute;opacity:0;width:0;height:0}
+    .tr{
+      position:absolute;inset:0;border-radius:999px;
+      background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);
+      transition:background .22s var(--decel), border-color .22s;
+    }
+    .tr::after{
+      content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:999px;
+      background:#DCDCE6;
+      transition:transform .28s var(--spring), width .2s var(--spring), background .18s;
+    }
+    label.row:active .sw .tr::after{width:22px}
+    .sw input:checked + .tr{background:var(--pri);border-color:transparent}
+    .sw input:checked + .tr::after{transform:translateX(19px);background:#fff}
+    label.row:active .sw input:checked + .tr::after{width:22px;transform:translateX(14px)}
+
+    /* Action Buttons */
+    .acts{display:flex;gap:8px;margin-bottom:14px}
+    .btn{
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      padding:11.5px 10px;border-radius:14px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;
+      border:1px solid var(--line);background:var(--s1);color:var(--txt);
+      backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+      box-shadow:var(--rim), 0 6px 18px rgba(0,0,0,.30);
+      transition:transform .14s var(--spring), background .16s, border-color .16s;white-space:nowrap;
+    }
+    .btn:active{transform:scale(.96);background:var(--s2)}
+    .btn.p{background:var(--pri-s);border-color:var(--pri-line);color:var(--pri)}
+    .btn.d{background:var(--err-bg);color:var(--err);border-color:rgba(240,154,146,.28)}
+
+    /* Segmented Control */
+    .seg{
+      position:relative;display:grid;grid-template-columns:repeat(3,1fr);
+      padding:3px;border-radius:14px;margin-bottom:16px;
+      background:var(--s1);border:1px solid var(--line);box-shadow:var(--rim);
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+    }
+    .seg-thumb{
+      position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.333% - 2px);
+      border-radius:11px;pointer-events:none;z-index:0;
+      background:var(--pri-c);border:1px solid var(--pri-line);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+      transition:transform .28s var(--spring);
+    }
+    .seg button{
+      position:relative;z-index:1;border:0;background:transparent;padding:7.5px 4px;
+      color:var(--sub);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:color .16s;white-space:nowrap;
+    }
+    .seg button.on{color:var(--on-pri-c)}
+
+    /* Search & Logs */
+    .srch{
+      width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);
+      background:var(--s1);color:var(--txt);font:inherit;font-size:13px;outline:none;margin-bottom:10px;
+      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--rim);
+    }
+    .srch:focus{border-color:var(--pri-line)}
+    .srch::placeholder{color:var(--sub)}
+    .chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+    .chip{
+      padding:6.5px 12px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--sub);
+      font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;box-shadow:var(--rim);
+    }
+    .chip.on{background:var(--pri-c);color:var(--on-pri-c);border-color:var(--pri-line)}
+    .log{
+      padding:13px;border-radius:18px;background:rgba(10,10,15,.82);color:#C4C9D8;
+      border:1px solid var(--line);box-shadow:var(--rim);
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.55;
+      max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;
+    }
+
+    /* Snackbar */
+    .snack{
+      position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));
+      transform:translate(-50%,12px) scale(.94);opacity:0;pointer-events:none;z-index:30;
+      padding:8px 15px;border-radius:12px;background:var(--s3);color:var(--txt);
+      font-size:12px;font-weight:600;border:1px solid var(--line-hi);
+      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
+      transition:transform .26s var(--spring), opacity .18s;white-space:nowrap;
+    }
+    .snack.on{transform:translate(-50%,0) scale(1);opacity:1}
+
+    /* Sleek Horizontal Expanding-Pill Liquid Glass Dock */
+    .nav-w{
+      position:fixed;left:0;right:0;bottom:0;
+      display:flex;justify-content:center;padding:22px 20px calc(15px + env(safe-area-inset-bottom));
+      background:linear-gradient(180deg, transparent 0%, color-mix(in srgb,var(--bg) 78%, transparent) 55%, var(--bg) 100%);
+      pointer-events:none;z-index:20;
+    }
+    .nav{
+      position:relative;pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:5px;
+      border-radius:999px;overflow:hidden;
+      background:rgba(16,14,24,.84);
+      backdrop-filter:blur(34px) saturate(180%);-webkit-backdrop-filter:blur(34px) saturate(180%);
+      border:1px solid rgba(255,255,255,.11);
+      box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 16px 38px rgba(0,0,0,.66);
+    }
+    .nb{
+      position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+      height:40px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;
+      color:var(--sub);font:inherit;font-size:12px;font-weight:650;cursor:pointer;
+      transition:color .22s var(--ease), background .24s var(--ease), border-color .24s var(--ease), padding .28s var(--spring), transform .15s var(--spring);white-space:nowrap;
+    }
+    .nb:active{transform:scale(.93)}
+    .nb span{
+      display:inline-block;max-width:0;opacity:0;overflow:hidden;margin-left:-6px;
+      transition:max-width .28s var(--ease), opacity .2s var(--ease), margin-left .28s var(--ease);
+    }
+    .nb.on{color:var(--on-pri-c);padding:0 16px;background:var(--pri-c);border-color:var(--pri-line)}
+    .nb.on span{max-width:96px;opacity:1;margin-left:0}
+    .nb.on svg{animation:icoPop .36s var(--spring) both;color:var(--pri)}
+  </style>
+</head>
+<body>
+  <div class="scroll-wrap">
+  <main>
+    <div class="top">
+      <div class="brand">
+        <h1>NekoZygisk</h1>
+        <span id="ver" class="ver">1.3</span>
+      </div>
+      <div class="top-r">
+        <button id="langBtn" class="lang" type="button" title="Language">EN</button>
+        <div class="dots" aria-label="Theme">
+          <button class="dot" data-t="amethyst" title="Amethyst" type="button"></button>
+          <button class="dot" data-t="sakura" title="Sakura" type="button"></button>
+          <button class="dot" data-t="ice" title="Ice" type="button"></button>
+          <button class="dot" data-t="peach" title="Peach" type="button"></button>
+          <button class="dot" data-t="mint" title="Mint" type="button"></button>
+          <button class="dot" data-t="mono" title="Obsidian" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <div id="stCard" class="hero shine">
+      <div class="hero-sheen"></div>
+      <div class="hero-top">
+        <div id="stIco" class="hero-ico"><img src="data:image/jpeg;base64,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" alt="Neko"></div>
+        <div>
+          <div id="stH" class="hero-h">Checking…</div>
+          <div id="stP" class="hero-p">Connecting to daemon</div>
+        </div>
+      </div>
+      <div class="hero-tags">
+        <span id="tagAbi" class="htag">arm64</span>
+        <span id="tagKern" class="htag">kernel</span>
+        <span id="tagMods" class="htag">0 modules</span>
+      </div>
+    </div>
+
+    <!-- TAB 0: STATUS & MODULES -->
+    <section id="p0" class="panel">
+      <div class="sec" data-i18n="sec_env">Environment</div>
+      <div class="bento">
+        <div class="tile">
+          <div id="iTrace" class="tico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 2"/></svg>
+          </div>
+          <div>
+            <div id="vTrace" class="tval">—</div>
+            <div class="tlbl">init TracerPid</div>
+          </div>
+        </div>
+        <div class="tile">
+          <div id="iRoot" class="tico pri">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2.5 4.5 6v6c0 4.8 3.2 8.4 7.5 9.5 4.3-1.1 7.5-4.7 7.5-9.5V6L12 2.5z"/><path d="M9.5 12h5M12 9.5v5"/></svg>
+          </div>
+          <div>
+            <div id="vRoot" class="tval">—</div>
+            <div class="tlbl" data-i18n="lbl_root">Root Manager</div>
+          </div>
+        </div>
+        <div class="tile">
+          <div id="iSel" class="tico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>
+          </div>
+          <div>
+            <div id="vSel" class="tval">—</div>
+            <div class="tlbl">SELinux</div>
+          </div>
+        </div>
+        <div class="tile">
+          <div id="iSus" class="tico">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3.8v5.2c0 4.6-3 7.8-7 9.5-4-1.7-7-4.9-7-9.5V6.8L12 3z"/><path d="m9.2 12 2 2 3.8-4"/></svg>
+          </div>
+          <div>
+            <div id="vSus" class="tval">—</div>
+            <div class="tlbl">SUSFS</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sec"><b data-i18n="sec_mods" style="font-weight:650">Zygisk Modules</b> <span id="modCnt"></span></div>
+      <div id="modList" class="sheet">
+        <div class="row"><div class="rn" data-i18n="loading">Loading…</div></div>
+      </div>
+
+      <div class="acts">
+        <button id="refBtn" class="btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span data-i18n="btn_ref">Refresh</span>
+        </button>
+        <button id="gmsBtn" class="btn p" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          GMS
+        </button>
+        <button id="rebBtn" class="btn" type="button">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2.5" x2="12" y2="11.5"/></svg>
+          <span data-i18n="btn_reb">Reboot</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 1: NEKOWHEEL -->
+    <section id="p1" class="panel hidden">
+      <div class="sec"><b data-i18n="sec_preset" style="font-weight:650">Stealth Preset</b> <span data-i18n="autosave">auto-save</span></div>
+      <div class="seg" id="presetBar">
+        <div class="seg-thumb" id="presetThumb"></div>
+        <button data-p="balance" data-idx="0" data-i18n="p_bal" type="button">Balanced</button>
+        <button data-p="max" data-idx="1" data-i18n="p_max" type="button">Maximum</button>
+        <button data-p="compat" data-idx="2" data-i18n="p_com" type="button">Compatibility</button>
+      </div>
+
+      <div class="sec">NekoWheel</div>
+      <div class="sheet">
+        <label class="row">
+          <div class="rt"><div class="rn" data-i18n="n_zipc">Zero-IPC Stealth</div><div class="rd" data-i18n="d_zipc">No daemon IPC for hidden apps</div></div>
+          <span class="sw"><input id="f_ZERO_IPC" type="checkbox" checked><span class="tr"></span></span>
+        </label>
+        <label class="row">
+          <div class="rt"><div class="rn" data-i18n="n_wl">Whitelist Mode</div><div class="rd" data-i18n="d_wl">Hide all apps except listed + GMS</div></div>
+          <span class="sw"><input id="f_WHITELIST_MODE" type="checkbox"><span class="tr"></span></span>
+        </label>
+        <label class="row">
+          <div class="rt"><div class="rn" data-i18n="n_um">Native SUSFS Umount</div><div class="rd" data-i18n="d_um">Keep kernel_umount active</div></div>
+          <span class="sw"><input id="f_KEEP_KSU_UMOUNT" type="checkbox"><span class="tr"></span></span>
+        </label>
+        <label class="row">
+          <div class="rt"><div class="rn" data-i18n="n_bl">Anti-Bootloop</div><div class="rd" data-i18n="d_bl">Safe Mode after 2 failed boots</div></div>
+          <span class="sw"><input id="f_ANTI_BOOTLOOP" type="checkbox" checked><span class="tr"></span></span>
+        </label>
+      </div>
+
+      <details class="adv-det">
+        <summary>
+          <span data-i18n="sec_adv">Advanced (Memory &amp; Core)</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+        </summary>
+        <div class="sheet">
+          <label class="row">
+            <div class="rt"><div class="rn">Detach init ptrace</div><div class="rd" data-i18n="d_det">Detach ptrace after injection</div></div>
+            <span class="sw"><input id="f_DETACH_INIT" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn" data-i18n="n_anon">Anonymous Memory</div><div class="rd" data-i18n="d_anon">Hide module paths in maps</div></div>
+            <span class="sw"><input id="f_ANON_MAPS" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn" data-i18n="n_elf">ELF Header Wipe</div><div class="rd" data-i18n="d_elf">Zero \x7fELF &amp; remove rwxp</div></div>
+            <span class="sw"><input id="f_WIPE_ELF" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn" data-i18n="n_vma">VMA Name Scrub</div><div class="rd" data-i18n="d_vma">Clear [anon:zygisk] labels</div></div>
+            <span class="sw"><input id="f_VMA_SCRUB" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn" data-i18n="n_env">Environment Scrub</div><div class="rd" data-i18n="d_env">Remove ZYGISK/KSU env vars</div></div>
+            <span class="sw"><input id="f_ENV_SCRUB" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn" data-i18n="n_fd">FD Leak Scrub</div><div class="rd" data-i18n="d_fd">Close leaked module fds</div></div>
+            <span class="sw"><input id="f_FD_SCRUB" type="checkbox" checked><span class="tr"></span></span>
+          </label>
+          <label class="row">
+            <div class="rt"><div class="rn">Strict Stealth</div><div class="rd" data-i18n="d_str">Clean Mount NS for user apps</div></div>
+            <span class="sw"><input id="f_STRICT_STEALTH" type="checkbox"><span class="tr"></span></span>
+          </label>
+        </div>
+      </details>
+
+      <div class="acts">
+        <button id="expCfgBtn" class="btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          <span data-i18n="btn_exp_cfg">Export</span>
+        </button>
+        <button id="impCfgBtn" class="btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          <span data-i18n="btn_imp_cfg">Import</span>
+        </button>
+        <button id="rebBtn2" class="btn p" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.36 6.64a9 9 0 1 1-12.73 0"/><line x1="12" y1="2.5" x2="12" y2="11.5"/></svg>
+          <span data-i18n="btn_reb">Reboot</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- TAB 2: STEALTH APPS -->
+    <section id="p2" class="panel hidden">
+      <div class="sec"><b id="appsTitle" data-i18n="sec_apps" style="font-weight:650">Per-App Stealth</b> <span id="appCnt"></span></div>
+      <input id="appSearch" class="srch" type="search" placeholder="Search package (e.g. bank, duck, momo)…">
+      <div class="seg" id="appFilters">
+        <div class="seg-thumb" id="appThumb"></div>
+        <button class="on" data-af="user" data-idx="0" data-i18n="af_user" type="button">User</button>
+        <button data-af="sys" data-idx="1" data-i18n="af_sys" type="button">System</button>
+        <button data-af="on" data-idx="2" data-i18n="af_on" type="button">Hidden</button>
+      </div>
+      <div id="appList" class="sheet">
+        <div class="row"><div class="rn" data-i18n="loading">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: LOGS -->
+    <section id="p3" class="panel hidden">
+      <div class="chips" id="logFilters">
+        <button class="chip on" data-f="all" data-i18n="lf_all" type="button">All</button>
+        <button class="chip" data-f="zygisk" type="button">Zygisk</button>
+        <button class="chip" data-f="km" type="button">KeyMint</button>
+        <button class="chip" data-f="crash" data-i18n="lf_cr" type="button">Crashes</button>
+      </div>
+      <div class="acts">
+        <button id="togLog" class="btn" type="button">Pause</button>
+        <button id="clrLog" class="btn" data-i18n="btn_clr" type="button">Clear</button>
+        <button id="expLog" class="btn p" data-i18n="btn_rep" type="button">Report</button>
+      </div>
+      <div id="logBox" class="log">Loading…</div>
+    </section>
+  </main>
+  </div>
+
+  <div id="snack" class="snack"></div>
+
+  <nav class="nav-w">
+    <div id="nav" class="nav">
+      <button class="nb on" data-i="0" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span data-i18n="tab_0">Status</span>
+      </button>
+      <button class="nb" data-i="1" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>NekoWheel</span>
+      </button>
+      <button class="nb" data-i="2" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        <span data-i18n="tab_2">Hide</span>
+      </button>
+      <button class="nb" data-i="3" type="button">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+        <span data-i18n="tab_3">Logs</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const CONF = '/data/adb/nekozygisk/neko.conf';
+    const APPS_CONF = '/data/adb/nekozygisk/stealth_apps.txt';
+    const $ = id => document.getElementById(id);
+    let seq = 0, st = null, lt = null, auto = true, logFilter = 'all';
+    let rebConfirm = 0, rebTimer = null, lastDiag = {};
+    let userPkgs = [], sysPkgs = [], pkgLabels = {}, stealthSet = new Set(), appFilter = 'user', appsLoaded = false, sysLoaded = false;
+
+    const PRESETS = {
+      balance: { ZERO_IPC: true,  DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: true,  VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: true,  STRICT_STEALTH: false, KEEP_KSU_UMOUNT: false, WHITELIST_MODE: false, ANTI_BOOTLOOP: true },
+      max:     { ZERO_IPC: true,  DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: true,  VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: true,  STRICT_STEALTH: true,  KEEP_KSU_UMOUNT: true,  WHITELIST_MODE: true,  ANTI_BOOTLOOP: true },
+      compat:  { ZERO_IPC: false, DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: false, VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: false, STRICT_STEALTH: false, KEEP_KSU_UMOUNT: false, WHITELIST_MODE: false, ANTI_BOOTLOOP: true }
+    };
+
+    const LOG_TAGS = {
+      all:    'NekoZygisk:V zygisk-core64:I zygiskd64:I CustomMyKeymint:I TEESimulator:I LSPosed:I Vector:I',
+      zygisk: 'NekoZygisk:V zygisk-core64:V zygiskd64:V zygiskd-companion64:V LSPosed:I Vector:I',
+      km:     'CustomMyKeymint:I TEESimulator:I',
+      crash:  'AndroidRuntime:E DEBUG:I libc:F'
+    };
+
+    const ICO_OK = '<img src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAYABgAAD/2wBDAAQDAwQDAwQEAwQFBAQFBgoHBgYGBg0JCggKDw0QEA8NDw4RExgUERIXEg4PFRwVFxkZGxsbEBQdHx0aHxgaGxr/2wBDAQQFBQYFBgwHBwwaEQ8RGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhoaGhr/wAARCACAAIADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD74ooByOKKo0CiiigAooooAKKKKACiiigAooooAKKKKACiijpQBhaHrS3sIEpAkXhq3AQeleJeGtbkaECN8Twj/vpf612un+NVQhLtCo/vKcilezszrnRvqjuaKp2WowX0Ye3kV1PoaufSmcrTW4UUUUCCiiigAooznpRQAUUUUAFFGcdaoX2rW2npuuJVT0BPJoGk3sXiQBk1z+u+IEsYzHEQZD05rC1bxk8gZLJdo/vN/hXC6/qkkcDGSQtczjkk8qv/ANelfodVOj1ZxunalJbSxyxH5kPTPX2rtIrqK8iSaA5Rxke3tXnUCtvIAPWut0nS9S0/E7wmTTZxu81GDCNvf2P6GtKkdLnSmdLaahcWDiS2kKMPQ8H613nh/wAXw6goiuSI5+nsa83bgHNUoXkW5/dEhs8YrKJM4KSPoBXVwCpFKCW5XAHqe9cx4cTVJIIPtiMi5GSxAJX3FdYRxVM86aUXZEW1/Y+9PCADkZPqacnShzhaRFxhQMOPlPqKYof+IAH61OBxSY+agLkTEpy/T1FMknSNSzMAB3NTSYKkdc8YrzvxbDrUdnKsaSPbqxyynJ2/QVSNIJS3J/EHjlIS1vpZEknQyHoPpXFSXk11IZZ5GkkPVmOTWHA7lz5nUmr5kCKSSAAMknsKiR6EIKK0JLq8WCMsxyew9T6Vy2pXTyuWkOXY5Nbr6LfyA31+FtoCP9Gic/Ow/vFe2f0Fc5eqfPx0rSnHqXc9a8PfDvRpYkmknF6TzlGwv6V08mh2Gl2kqW0IjiYHepOVP1zVTwhpTaXbK97PJNcMPuFztT2A/rVzxJbxatbi1uF3qx3bQxGAO/BGaTu9Dm95zsjyKa4Zr6W1skaUB9se1g/4ZHXHrXZ+CPDMw1RrjUogPLQMi5B+Yn+laWh+GbTSk8yMbpH5LnqB6VuW11FDKjxsAFbBOcZB60rWN5xvBpbnR7QmPSlaQL1IrjNX8awwy+RYI15OxwAv3fz7/hVeO41i7iEl7NHYxD1bYB/X9RVcpxxw7avJ2OzW6RGO9gASep6Gq8+sWajH2mIHPTzBXFtcaOrlZ9VWaQ8sIxuz+PNVzqmhJggXzjGchMAj17cUWRqqVJO939x36axZyEBbiIn2cVPFdI4LbgQTxXnA1XQJBktexrxlmTIH86siXS2YraausUo4Ak+Tn6jFFkHsaT2b+49BjkEjtg/dpZVV1O4ZFcMlxrWn/vLd0vrc9dp3/wCB/nWtYeJ4bvak4MD5AO48E+me340crMpUGno7o4jxZ4UmXVJJdMhBjZfMKjjB9K5vQo1uvEEFpqUbJFGdxVyFDsDwDnsOuO/0r1Z7yKR2aZsmRzwOcc4/wrL1Pw5ZahJ580QLrxnJGfyNK1ztULRszp20azvrfbcQJISOrLzXl/jLwQbJmuNPiaSLuFbcV/CvTdG2WVsLdflSLjBYnHock5rnPiBaSyWX2qzlkjaP74RiNyn29qE2mc0HKM7M8+0XxVJpas0YkvL+U7IkZiVQH+ZNeg6AJ5Vknv7nz7hziQj7qEfwr7DP515jpdqloZL4AqxJS3z1H95/w6fXNdDo2p3Ucax+Y0dvuzhOGP40N2OqKtqdrrGpQaTCXacKx6RY3F/oOv41n6Pqq6vZyMsQMx+WRWHCe30xXMahEDM5TLluck5J/Gu30HTU0y0to2A3OuZD6sef64/ChSui1LlQ3+xprayZtKaKOdxne8eW/OvPdVW7Nw66jJJLKpwfMbOPoOlel6vq62MO2IFmPCqP6ntXAX7PdzNJIdzt1NS5MztfVnPOGVlGTlz+QqyHkO7DMBjHB7VIkO+Z37L8i/h1/WrUVv8AIPelcdikobaVJO08HmoU3EMj8lOPqK1WgA/Oqs0WydG6BvlP9KLjsWtHF6LqNNMllikY8BGwD9R0r0OTS5prZJdQeKSdV+Z449u72PqK4CwkltJVlt22SJ0Pb6H2r0LQ9ZTUYNswKtnayt2P17iqTZNraoydb1SPTYom8jNycKsaDIYdzn0rT0i+g1KISRT+bjqoG0ofQjqKr+IbAXlpNLCOYOUx3x1rlLYB8PESkg6OpwR+NU5WNG7rQ6jxLLdWiLcaeVdgrCSFukqdx9epFec/8JZerO8EM7zWko2+VN82Ae2fb1rZ1e/vWaOOS5MkSNuDMoDqccHI61y15bqbtblVCh3+dR0V+p/A9R+NCdzNo1bhRM6RQDEQwiD/AGR/jWzBbiJAMcAVnacgluGcchPlFbL/ACpxWUnqWOs1RpC0uAOmT9RXU3Or2SxlZJ045wDk/pXnGuTErb2iMR5z/Nj0HP8APFWo3S0sTbxKFM5VPfk8/pTWg7o6C/vRfBBEu2IcjPU+9Y1wPLjkf+4CR9e361tpBbvbgpIEPPB9BWPqC7IYgcYllB/ADcf6VF7sTdyrb222FVHbiriQ4AGKmhtXWCFip+YDn6jNWhbMcDbyRkcdaLiM54uDxVG+hLW7lfvKNw+o5romsJd/llCGPaq0tmwiDsuEJxn8aEwMq2w0i46Ou4Vu6befYS6Tx+ZA7bsqMlT9O4+lYdsgjsrabI/dP5bfgxU1vZgjXlvMb0HSqvZ6DRvQ6vYTwmOO4iPGNu7GPwNcogW1d41AIYAq3sazdV2SOflUllweO4o067NzaQBzl4sxMfp0/TFD1QaIs30IkjPGaxooRM/kyHasuEJPZv4W/P8ArW9Idyke1YVyPLnYDjPI+vaiO4i3pHyQAnqea0HkyQM1m2bbI1HtVjzOT9KQGFqU/ma2ozxFEPzPP9act6JL+0TPALyfkMD+dY15df8AE2vZM8KxA/Dj+lVrW+UanHudcJbY69y2f6VrayQI9AN5+6bnoKxdT1IhkXd8scLt+JwKiN+hgfDgngcH3qlcRm5V8HlmCD6D5jUWHY7GHUGxCu4kA8D8K04tUZWjyQwTgCuQguNrR5P8X9K0YrjL1LigsdDPrcjTiRQF28Y9RWTfai5sGBY7QCQKqPKSTVG/l/0KQf7BpJWCxT/tAm31CMn7s0jAfrW9b3fmxof7yg/pXIzLsNzn/lomfzBH9Ku6XqCi2g3OAQi559q0a0CxpanPskiOeNw/w/rVXR5ttzdRdshx/L/Cs7X9QQQFldTtIPB9xTtNuB/a6gdJEYfyP9KLaAzsC3y1i6udhVx2rULgIM+lZGrnMDH0qFuIsQHinkGQ43EAntRBBKR/q3/75NSxQS+YoMb9f7ppDOJuNPQrdyuu4mRuWOf4jVqDR4kuYX8pPnBX7voB/jW7/ZUs1pJiFzucn7p/vZrQk0qVIrBxC/MrgnafRapyHY52+02EQgeWoJdRwvvWhpmhtm2aF2AkllG1juXhB+Vad5pcrqn7p+GB+6e1dRoWlyeVZFon4mlH3T3WlcJe6rnnrxshj47/ANKuQZ3iti40eYzOvkv8mf4T2NOj0iVcHyn/AO+TRcDPK8Emq89s00ZRRnIxW3Lp02xsRP8A98mprTTZTICYn4Vj909lNK5VrHLahoPFu07NIJIQdp4A+Y8cf1qnY6XDBI0QiTCHb92vR9W0mU/2fH5T/wCqRfun1rBOmSrdTkQvgyNj5T60+ZijqjjfEenxmzZUjXc3A+WodOs1j1C0YArkkfKcdVNdXe6TNPPbR+S5BlGflNZ8NjIt5a/unzvH8J9DTUgaLwLAAFiR71Q1Xm3f6VptDKAv7p/++TWdqcUohYeW/IP8JpLck//Z" alt="Neko">';
+    const ICO_BAD = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5" fill="currentColor" fill-opacity=".20"/><line x1="12" y1="8" x2="12" y2="12.5"/><circle cx="12" cy="16" r="1.2" fill="currentColor" stroke="none"/></svg>';
+
+    function snack(m) {
+      const el = $('snack'); el.textContent = m; el.classList.add('on');
+      clearTimeout(st); st = setTimeout(() => el.classList.remove('on'), 2300);
+    }
+
+    function popEl(el, cls = 'pop-anim') {
+      if (!el) return;
+      el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+    }
+
+    function sh(cmd) {
+      return new Promise((res, rej) => {
+        if (typeof window.ksu?.exec !== 'function') return rej(new Error('Open via root manager'));
+        const cb = `_m_${++seq}`;
+        window[cb] = (c, o, e) => { delete window[cb]; Number(c) ? rej(new Error((e || o || '').trim() || 'Error')) : res(String(o || '')); };
+        window.ksu.exec(cmd, '{}', cb);
+      });
+    }
+
+    /* iOS 26 Hold & Magnetic Liquid Stretch on EVERY UI element */
+    let dragEl = null, sx = 0, sy = 0;
+    document.addEventListener('pointerdown', e => {
+      const el = e.target.closest('.hero-ico,.tico,.rico,.brand,.hero,.tile,.row,.btn,.nb,.chip,.lang,.dots,.seg,.srch,.log');
+      if (!el) return;
+      dragEl = el; sx = e.clientX; sy = e.clientY;
+      el.style.animation = 'none';
+      el.classList.remove('pull-back');
+      el.classList.add('pulling');
+      el.style.transform = 'scale(1.05, 0.95)';
+    });
+    document.addEventListener('pointermove', e => {
+      if (!dragEl) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      const max = 14;
+      const tx = Math.max(-max, Math.min(max, dx * 0.24));
+      const ty = Math.max(-max, Math.min(max, dy * 0.24));
+      const sx2 = 1 + Math.min(0.08, Math.abs(tx) * 0.0055) - Math.min(0.03, Math.abs(ty) * 0.002);
+      const sy2 = 1 + Math.min(0.08, Math.abs(ty) * 0.0055) - Math.min(0.03, Math.abs(tx) * 0.002);
+      dragEl.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sx2.toFixed(3)},${sy2.toFixed(3)})`;
+    });
+    function endPull() {
+      if (!dragEl) return;
+      const el = dragEl; dragEl = null;
+      el.classList.remove('pulling');
+      el.classList.add('pull-back');
+      el.style.transform = '';
+      setTimeout(() => el.classList.remove('pull-back'), 480);
+    }
+    document.addEventListener('pointerup', endPull);
+    document.addEventListener('pointercancel', endPull);
+
+    document.addEventListener('change', e => {
+      if (e.target.matches('.sw input')) {
+        popEl(e.target.closest('.sw'), 'jelly-anim');
+        const row = e.target.closest('.row');
+        popEl(row && row.querySelector('.rico,.aico'), 'ico-pop');
+      }
+    });
+
+    /* i18n (EN / RU / UA) */
+    const I18N = {
+      en: {
+        sec_env:'Environment', lbl_root:'Root Manager',
+        sec_mods:'Zygisk Modules', loading:'Loading…', btn_ref:'Refresh', btn_reb:'Reboot',
+        sec_preset:'Stealth Preset', p_bal:'Balanced', p_max:'Maximum', p_com:'Compatibility',
+        autosave:'auto-save', sec_adv:'Advanced (Memory & Core)', n_zipc:'Zero-IPC Stealth', d_zipc:'No daemon IPC for hidden apps', d_det:'Detach ptrace after injection',
+        n_anon:'Anonymous Memory', d_anon:'Hide module paths in maps',
+        n_elf:'ELF Header Wipe', d_elf:'Zero \\x7fELF & remove rwxp',
+        n_vma:'VMA Name Scrub', d_vma:'Clear [anon:zygisk] labels',
+        n_env:'Environment Scrub', d_env:'Remove ZYGISK/KSU env vars',
+        n_fd:'FD Leak Scrub', d_fd:'Close leaked module fds',
+        d_str:'Clean Mount NS for user apps', n_um:'Native SUSFS Umount',
+        d_um:'Keep kernel_umount active', n_wl:'Whitelist Mode',
+        d_wl:'Hide all apps except listed + GMS', n_bl:'Anti-Bootloop',
+        d_bl:'Safe Mode after 2 failed boots', st_safe:'Safe Mode Active',
+        sp_safe:'Anti-bootloop triggered · tap to reset', safe_rst:'Safe Mode cleared · reboot to re-enable',
+        btn_reb_dev:'Reboot',
+        btn_exp_cfg:'Export', btn_imp_cfg:'Import',
+        cfg_exp_ok:'Saved to Download/NekoZygisk-config.txt', cfg_imp_ok:'Config imported · reboot to apply',
+        cfg_imp_nf:'Put NekoZygisk-config.txt in Download/',
+        sec_apps:'Per-App Stealth', sec_apps_wl:'Whitelist (Allowed Apps)', allowed_cnt:'allowed', srch:'Search package (e.g. bank, duck, momo)…',
+        af_user:'User', af_sys:'System', af_on:'Hidden', lf_all:'All', lf_cr:'Crashes',
+        btn_pause:'Pause', btn_resume:'Resume', btn_clr:'Clear', btn_rep:'Report',
+        tab_0:'Status', tab_2:'Hide', tab_3:'Logs',
+        st_ok:'NekoZygisk Active', st_bad:'Daemon Not Running',
+        sp_ok:'NekoWheel is ready', sp_bad:'Check module and reboot device',
+        clean:'Clean (0)', active:'Active', none:'None', unk:'Unknown',
+        no_mods:'No modules', no_apps:'No apps found', no_logs:'No logs yet',
+        saved:'Saved · reboot to apply', updated:'Status updated', refreshed:'Refreshed',
+        gms_ok:'GMS & Play Store restarted', confirm:'Confirm?',
+        apps_saved:'Stealth list saved · restart app', log_clr:'Logs cleared',
+        rep_ok:'Diagnostic report copied', rep_fail:'Failed to copy',
+        hidden_cnt:'hidden', mods_cnt:'total', mod_short:'mod.'
+      },
+      ru: {
+        sec_env:'Среда', lbl_root:'Рут-менеджер',
+        sec_mods:'Zygisk-модули', loading:'Загрузка…', btn_ref:'Обновить', btn_reb:'Ребут',
+        sec_preset:'Пресет скрытия', p_bal:'Баланс', p_max:'Максимум', p_com:'Совместимость',
+        autosave:'автосохранение', sec_adv:'Дополнительно (Память и ядро)', n_zipc:'Zero-IPC скрытие', d_zipc:'Не будить демон для скрытых приложений', d_det:'Отключать ptrace после инжекта',
+        n_anon:'Анонимная память', d_anon:'Скрывать пути модулей в maps',
+        n_elf:'Очистка ELF', d_elf:'Затирать \\x7fELF и убирать rwxp',
+        n_vma:'Чистка VMA-имён', d_vma:'Стирать метки [anon:zygisk]',
+        n_env:'Зачистка окружения', d_env:'Удалять ZYGISK/KSU env',
+        n_fd:'Зачистка FD-утечек', d_fd:'Закрывать открытые fd модулей',
+        d_str:'Clean Mount NS для приложений', n_um:'Нативный SUSFS Umount',
+        d_um:'Оставлять kernel_umount в ядре', n_wl:'Режим «Белый список»',
+        d_wl:'Скрывать всё, кроме выбранных + GMS', n_bl:'Анти-бутлуп',
+        d_bl:'Safe Mode после 2 сбоев подряд', st_safe:'Активен Safe Mode',
+        sp_safe:'Сработал анти-бутлуп · тапни для сброса', safe_rst:'Safe Mode сброшен · перезагрузи телефон',
+        btn_reb_dev:'Ребут',
+        btn_exp_cfg:'Экспорт', btn_imp_cfg:'Импорт',
+        cfg_exp_ok:'Сохранено в Download/NekoZygisk-config.txt', cfg_imp_ok:'Конфиг импортирован · перезагрузи телефон',
+        cfg_imp_nf:'Положи NekoZygisk-config.txt в Download/',
+        sec_apps:'Скрытие по приложениям', sec_apps_wl:'Белый список (разрешённые)', allowed_cnt:'разрешено', srch:'Поиск пакета (например, bank, duck, momo)…',
+        af_user:'Пользовательские', af_sys:'Системные', af_on:'Скрытые', lf_all:'Все', lf_cr:'Краши',
+        btn_pause:'Пауза', btn_resume:'Дальше', btn_clr:'Очистить', btn_rep:'Отчёт',
+        tab_0:'Статус', tab_2:'Скрыть', tab_3:'Логи',
+        st_ok:'NekoZygisk активен', st_bad:'Демон не запущен',
+        sp_ok:'NekoWheel готов к работе', sp_bad:'Проверь модуль и перезагрузи телефон',
+        clean:'Чисто (0)', active:'Активен', none:'Нет', unk:'Неизвестно',
+        no_mods:'Нет модулей', no_apps:'Ничего не найдено', no_logs:'Логов пока нет',
+        saved:'Сохранено · применится после ребута', updated:'Статус обновлён', refreshed:'Обновлено',
+        gms_ok:'GMS и Play Store перезапущены', confirm:'Точно?',
+        apps_saved:'Список скрытия сохранён · перезапусти приложение', log_clr:'Лог очищен',
+        rep_ok:'Диагностика скопирована', rep_fail:'Не удалось скопировать',
+        hidden_cnt:'скрыто', mods_cnt:'шт.', mod_short:'мод.'
+      },
+      uk: {
+        sec_env:'Середовище', lbl_root:'Рут-менеджер',
+        sec_mods:'Zygisk-модулі', loading:'Завантаження…', btn_ref:'Оновити', btn_reb:'Ребут',
+        sec_preset:'Пресет приховування', p_bal:'Баланс', p_max:'Максимум', p_com:'Сумісність',
+        autosave:'автозбереження', sec_adv:'Додатково (Памʼять і ядро)', n_zipc:'Zero-IPC приховування', d_zipc:'Не будити демон для прихованих додатків', d_det:'Відключати ptrace після інжекту',
+        n_anon:'Анонімна памʼять', d_anon:'Ховати шляхи модулів у maps',
+        n_elf:'Очищення ELF', d_elf:'Затирати \\x7fELF і прибирати rwxp',
+        n_vma:'Чистка VMA-імен', d_vma:'Стирати мітки [anon:zygisk]',
+        n_env:'Чистка оточення', d_env:'Видаляти ZYGISK/KSU env',
+        n_fd:'Чистка FD-витоків', d_fd:'Закривати відкриті fd модулів',
+        d_str:'Clean Mount NS для додатків', n_um:'Нативний SUSFS Umount',
+        d_um:'Залишати kernel_umount у ядрі', n_wl:'Режим «Білий список»',
+        d_wl:'Ховати все, крім вибраних + GMS', n_bl:'Анти-бутлуп',
+        d_bl:'Safe Mode після 2 збоїв поспіль', st_safe:'Активний Safe Mode',
+        sp_safe:'Спрацював анти-бутлуп · тапни для скидання', safe_rst:'Safe Mode скинуто · перезавантаж телефон',
+        btn_reb_dev:'Ребут',
+        btn_exp_cfg:'Експорт', btn_imp_cfg:'Імпорт',
+        cfg_exp_ok:'Збережено в Download/NekoZygisk-config.txt', cfg_imp_ok:'Конфіг імпортовано · перезавантаж телефон',
+        cfg_imp_nf:'Поклади NekoZygisk-config.txt у Download/',
+        sec_apps:'Приховування по додатках', sec_apps_wl:'Білий список (дозволені)', allowed_cnt:'дозволено', srch:'Пошук пакета (напр. bank, duck, momo)…',
+        af_user:'Користувацькі', af_sys:'Системні', af_on:'Приховані', lf_all:'Усі', lf_cr:'Краші',
+        btn_pause:'Пауза', btn_resume:'Далі', btn_clr:'Очистити', btn_rep:'Звіт',
+        tab_0:'Статус', tab_2:'Сховати', tab_3:'Логи',
+        st_ok:'NekoZygisk активний', st_bad:'Демон не запущено',
+        sp_ok:'NekoWheel готовий до роботи', sp_bad:'Перевір модуль і перезавантаж телефон',
+        clean:'Чисто (0)', active:'Активний', none:'Немає', unk:'Невідомо',
+        no_mods:'Немає модулів', no_apps:'Нічого не знайдено', no_logs:'Логів поки немає',
+        saved:'Збережено · запрацює після ребуту', updated:'Статус оновлено', refreshed:'Оновлено',
+        gms_ok:'GMS і Play Store перезапущено', confirm:'Точно?',
+        apps_saved:'Список збережено · перезапусти додаток', log_clr:'Лог очищено',
+        rep_ok:'Діагностику скопийовано', rep_fail:'Не вдалося скопіювати',
+        hidden_cnt:'сховано', mods_cnt:'шт.', mod_short:'мод.'
+      }
+    };
+    const LANGS = ['en','ru','uk'];
+    const LANG_LBL = { en:'EN', ru:'RU', uk:'UA' };
+    let curLang = 'en';
+    const t = k => (I18N[curLang] && I18N[curLang][k]) || I18N.en[k] || k;
+    function applyLang(l) {
+      curLang = LANGS.includes(l) ? l : 'en';
+      document.documentElement.lang = curLang;
+      $('langBtn').textContent = LANG_LBL[curLang];
+      document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+      $('appSearch').placeholder = t('srch');
+      $('togLog').textContent = auto ? t('btn_pause') : t('btn_resume');
+      try { localStorage.setItem('neko_lang', curLang); } catch (_) {}
+    }
+    $('langBtn').addEventListener('click', () => {
+      const next = LANGS[(LANGS.indexOf(curLang) + 1) % LANGS.length];
+      applyLang(next);
+      popEl($('langBtn'), 'jelly-anim');
+      load();
+      if (appsLoaded) renderApps();
+      snack(LANG_LBL[next]);
+    });
+    try { applyLang(localStorage.getItem('neko_lang') || 'en'); } catch (_) { applyLang('en'); }
+
+    /* Theme switcher */
+    const dots = [...document.querySelectorAll('.dot')];
+    function setTheme(th) {
+      if (th === 'amethyst') document.documentElement.removeAttribute('data-theme');
+      else document.documentElement.setAttribute('data-theme', th);
+      dots.forEach(d => d.classList.toggle('on', d.dataset.t === th));
+      try { localStorage.setItem('neko_theme_v2', th); } catch (_) {}
+    }
+    dots.forEach(d => d.addEventListener('click', () => { setTheme(d.dataset.t); popEl(d, 'jelly-anim'); shineHero(); }));
+    try { setTheme(localStorage.getItem('neko_theme_v2') || 'amethyst'); } catch (_) { setTheme('amethyst'); }
+
+    /* Tabs */
+    const nbs = [...document.querySelectorAll('.nb')];
+    const ps = [0,1,2,3].map(i => $('p' + i));
+    let curTab = 0;
+    function tab(i) {
+      if (i === curTab) return;
+      const dir = i > curTab ? 'in-r' : 'in-l';
+      curTab = i;
+      nbs.forEach((b, k) => b.classList.toggle('on', k === i));
+      popEl(nbs[i], 'jelly-anim');
+      ps.forEach((p, k) => {
+        p.classList.remove('in-r', 'in-l');
+        p.classList.toggle('hidden', k !== i);
+        if (k === i) { void p.offsetWidth; p.classList.add(dir); }
+      });
+      if (i === 2 && !appsLoaded) loadApps();
+      if (i === 3) startLog(); else stopLog();
+    }
+    nbs.forEach(b => b.addEventListener('click', () => tab(Number(b.dataset.i))));
+
+    function setTile(valId, icoId, text, state) {
+      $(valId).textContent = text;
+      $(valId).className = 'tval' + (state ? ' ' + state : '');
+      $(icoId).className = 'tico' + (state ? ' ' + state : '');
+    }
+
+    /* Presets sync */
+    const FLAGS = ['ZERO_IPC','DETACH_INIT','ANON_MAPS','WIPE_ELF','VMA_SCRUB','ENV_SCRUB','FD_SCRUB','STRICT_STEALTH','KEEP_KSU_UMOUNT','WHITELIST_MODE','ANTI_BOOTLOOP'];
+    function syncPresetChips() {
+      const cur = {};
+      FLAGS.forEach(k => { cur[k] = $('f_' + k).checked; });
+      let matchedIdx = -1;
+      document.querySelectorAll('#presetBar button').forEach(ch => {
+        const p = PRESETS[ch.dataset.p];
+        const hit = FLAGS.every(k => p[k] === cur[k]);
+        ch.classList.toggle('on', hit);
+        if (hit) matchedIdx = Number(ch.dataset.idx);
+      });
+      $('presetThumb').style.opacity = matchedIdx >= 0 ? '1' : '0';
+      if (matchedIdx >= 0) $('presetThumb').style.transform = `translateX(${matchedIdx * 100}%)`;
+    }
+
+    async function saveConf(silent) {
+      const lines = FLAGS.map(k => `${k}=${$('f_' + k).checked ? '1' : '0'}`).join('\\n');
+      syncPresetChips();
+      try {
+        await sh(`mkdir -p /data/adb/nekozygisk; printf '${lines}\\n' > ${CONF}; chmod 644 ${CONF}`);
+        if (!silent) snack(t('saved'));
+      } catch (err) { snack('Error: ' + err.message); }
+    }
+
+    FLAGS.forEach(k => { $('f_' + k).addEventListener('change', () => saveConf(false)); });
+    document.querySelectorAll('#presetBar button').forEach(ch => {
+      ch.addEventListener('click', () => {
+        const p = PRESETS[ch.dataset.p];
+        Object.keys(p).forEach(k => { $('f_' + k).checked = p[k]; });
+        saveConf(false);
+      });
+    });
+
+    /* Load state */
+    async function load() {
+      try {
+        const raw = await sh(`
+          ver="$(grep '^version=' /data/adb/modules/zygisksu/module.prop 2>/dev/null | cut -d= -f2)"
+          abi="$(getprop ro.product.cpu.abi 2>/dev/null)"
+          kern="$(uname -r 2>/dev/null)"
+          sel="$(getenforce 2>/dev/null || echo Unknown)"
+          tpid="$(awk '/^TracerPid:/{print $2}' /proc/1/status 2>/dev/null || echo ?)"
+          alive=0; pgrep -f 'zygiskd|nekozygisk|zygisk-ptrace|kworker/u16:' >/dev/null 2>&1 && alive=1
+          sus=0
+          for sd in /data/adb/modules/brene /data/adb/modules/susfs*; do
+            [ -d "$sd" ] && [ ! -f "$sd/disable" ] && sus=1
+          done
+          rmgr="Unknown"
+          if [ -d /data/data/com.sukisu.nova ] || [ -d /data/data/me.sukisu.nova ]; then rmgr="SukiSU Nova"
+          elif [ -d /data/data/com.resukisu.resukisu ]; then rmgr="ReSukiSU"
+          elif [ -d /data/data/com.shirkneko.sukisu.ultra ] || [ -d /data/data/com.sukisu.ultra ] || [ -d /data/data/me.sukisu.ultra ]; then rmgr="SukiSU Ultra"
+          elif [ -d /data/data/com.shirkneko.sukisu ]; then rmgr="SukiSU"
+          elif [ -d /data/data/me.yuki.fina ] || [ -d /data/data/com.fina.su ] || [ -d /data/data/me.finasu ]; then rmgr="FinaSU"
+          elif [ -d /data/data/com.rifsxd.ksunext ] || [ -d /data/data/com.rifsxd.ksunext.debug ]; then rmgr="KernelSU Next"
+          elif [ -d /data/data/com.kernelsu.rksu ]; then rmgr="RKSU"
+          elif [ -d /data/data/me.garfieldhan.holmes ]; then rmgr="Wild KSU"
+          elif [ -d /data/data/me.weishu.kernelsu ] || [ -d /data/data/me.weishu.kernelsu.debug ]; then rmgr="KernelSU"
+          elif [ -d /data/data/me.bmax.apatch ] || [ -f /data/adb/apd ]; then rmgr="APatch"
+          elif [ -f /data/adb/ksu/bin/ksud ]; then rmgr="KernelSU"
+          elif command -v magisk >/dev/null 2>&1; then rmgr="Magisk"
+          fi
+          safe=0; [ -f /data/adb/nekozygisk/safe_mode ] && safe=1
+          echo "VER=$ver"; echo "ABI=$abi"; echo "KERN=$kern"; echo "SEL=$sel"; echo "TPID=$tpid"
+          echo "ALIVE=$alive"; echo "SUS=$sus"; echo "RMGR=$rmgr"; echo "SAFE=$safe"
+          echo "---C---"; cat ${CONF} 2>/dev/null || true
+          echo "---M---"
+          for d in /data/adb/modules/*; do
+            [ -d "$d/zygisk" ] || continue
+            id="\${d##*/}"; [ "$id" = "zygisksu" ] || [ "$id" = "nekozygisk" ] && continue
+            name="$(grep '^name=' "$d/module.prop" 2>/dev/null | cut -d= -f2)"
+            mv="$(grep '^version=' "$d/module.prop" 2>/dev/null | cut -d= -f2)"
+            dis=0; [ -f "$d/disable" ] && dis=1
+            echo "$id|$name|$mv|$dis"
+          done
+        `);
+        const [h, r1] = raw.split('---C---');
+        const [c, m] = (r1 || '').split('---M---');
+        const kv = {};
+        h.split(/\r?\n/).forEach(l => { const i = l.indexOf('='); if (i > 0) kv[l.slice(0,i).trim()] = l.slice(i+1).trim(); });
+        lastDiag = { kv, conf: (c || '').trim(), mods: (m || '').trim() };
+
+        const mods = (m || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        const verShort = (kv.VER || '1.3').split(' ')[0];
+        $('ver').textContent = verShort;
+
+        const safeMode = kv.SAFE === '1';
+        const ok = kv.ALIVE === '1' && !safeMode;
+        $('stCard').className = 'hero' + (ok ? '' : ' bad');
+        $('stCard').dataset.safe = safeMode ? '1' : '0';
+        $('stIco').innerHTML = ok ? ICO_OK : ICO_BAD;
+        $('stH').innerHTML = (safeMode ? t('st_safe') : ok ? t('st_ok') : t('st_bad')) + '<span class="live-dot"></span>';
+        $('stP').textContent = safeMode ? t('sp_safe') : ok ? t('sp_ok') : t('sp_bad');
+        $('tagAbi').textContent = kv.ABI || 'arm64';
+        const kParts = (kv.KERN || 'kernel').trim().split('-');
+        $('tagKern').textContent = kParts.length > 1 && kParts[1].length <= 14 ? `${kParts[0]}-${kParts[1]}` : kParts[0];
+        $('tagMods').textContent = `${mods.length} ${t('mod_short')}`;
+
+        const tpid = kv.TPID || '?';
+        setTile('vTrace', 'iTrace', tpid === '0' ? t('clean') : `PID ${tpid}`, tpid === '0' ? 'ok' : 'err');
+
+        const rmgr = kv.RMGR && kv.RMGR !== 'Unknown' ? kv.RMGR : t('unk');
+        setTile('vRoot', 'iRoot', rmgr, kv.RMGR && kv.RMGR !== 'Unknown' ? 'pri' : 'warn');
+
+        const sel = kv.SEL || '—';
+        setTile('vSel', 'iSel', sel, sel === 'Enforcing' ? 'ok' : 'warn');
+
+        setTile('vSus', 'iSus', kv.SUS === '1' ? t('active') : t('none'), kv.SUS === '1' ? 'ok' : '');
+
+        $('f_ZERO_IPC').checked = !/ZERO_IPC=0/.test(c || '');
+        $('f_DETACH_INIT').checked = !/DETACH_INIT=0/.test(c || '');
+        $('f_ANON_MAPS').checked = !/ANON_MAPS=0/.test(c || '');
+        $('f_WIPE_ELF').checked = !/WIPE_ELF=0/.test(c || '');
+        $('f_VMA_SCRUB').checked = !/VMA_SCRUB=0/.test(c || '');
+        $('f_ENV_SCRUB').checked = !/ENV_SCRUB=0/.test(c || '');
+        $('f_FD_SCRUB').checked = !/FD_SCRUB=0/.test(c || '');
+        $('f_STRICT_STEALTH').checked = /STRICT_STEALTH=1/.test(c || '');
+        $('f_KEEP_KSU_UMOUNT').checked = /KEEP_KSU_UMOUNT=1/.test(c || '');
+        $('f_WHITELIST_MODE').checked = /WHITELIST_MODE=1/.test(c || '');
+        $('f_ANTI_BOOTLOOP').checked = !/ANTI_BOOTLOOP=0/.test(c || '');
+        syncPresetChips();
+
+        $('modCnt').textContent = mods.length ? `${mods.length} ${t('mods_cnt')}` : '';
+        $('modList').innerHTML = mods.length ? mods.map(x => {
+          const [id, name, mv, dis] = x.split('|');
+          const on = dis !== '1';
+          const safeId = id.replace(/[^a-zA-Z0-9._-]/g, '');
+          return `<label class="row"><div class="rt"><div class="rn">${esc(name || safeId)}</div><div class="rd">${esc(safeId)}${mv ? ' · ' + esc(mv) : ''}</div></div><span class="sw"><input type="checkbox" data-mod="${safeId}" ${on ? 'checked' : ''}><span class="tr"></span></span></label>`;
+        }).join('') : `<div class="row"><div class="rn">${t('no_mods')}</div></div>`;
+
+        document.querySelectorAll('#modList input[data-mod]').forEach(inp => {
+          inp.addEventListener('change', async () => {
+            const id = inp.dataset.mod;
+            const enable = inp.checked;
+            try {
+              await sh(enable ? `rm -f "/data/adb/modules/${id}/disable"` : `touch "/data/adb/modules/${id}/disable"`);
+              snack(`${id}: ${enable ? 'enabled' : 'disabled'} · reboot required`);
+            } catch (e) {
+              inp.checked = !enable;
+              snack('Error: ' + e.message);
+            }
+          });
+        });
+      } catch (e) {
+        $('stCard').className = 'hero bad';
+        $('stIco').innerHTML = ICO_BAD;
+        $('stH').textContent = 'No Access';
+        $('stP').textContent = e.message;
+      }
+    }
+
+    function shineHero() {
+      const c = $('stCard'); c.classList.remove('shine'); void c.offsetWidth; c.classList.add('shine');
+    }
+    $('stCard').addEventListener('click', async () => {
+      shineHero();
+      if ($('stCard').dataset.safe === '1') {
+        try {
+          await sh('rm -f /data/adb/nekozygisk/safe_mode; printf "0\\n" > /data/adb/nekozygisk/boot_fail_count');
+          snack(t('safe_rst'));
+        } catch (e) { snack('Error: ' + e.message); }
+      } else {
+        await load();
+        snack(t('updated'));
+      }
+    });
+    $('refBtn').addEventListener('click', async () => { popEl($('refBtn'), 'spin-anim'); shineHero(); await load(); snack(t('refreshed')); });
+    $('gmsBtn').addEventListener('click', async () => {
+      popEl($('gmsBtn'));
+      try {
+        await sh('killall com.google.android.gms.unstable 2>/dev/null || pkill -f com.google.android.gms.unstable 2>/dev/null || true; killall com.android.vending 2>/dev/null || pkill -f com.android.vending 2>/dev/null || true');
+        snack(t('gms_ok'));
+        setTimeout(load, 1200);
+      } catch (e) { snack('Error: ' + e.message); }
+    });
+
+    function handleReboot(btn) {
+      popEl(btn);
+      if (rebConfirm !== 1) {
+        rebConfirm = 1;
+        const orig = btn.innerHTML;
+        btn.textContent = t('confirm');
+        btn.classList.add('d');
+        clearTimeout(rebTimer);
+        rebTimer = setTimeout(() => { rebConfirm = 0; btn.innerHTML = orig; btn.classList.remove('d'); }, 3000);
+        return;
+      }
+      rebConfirm = 0;
+      sh('svc power reboot || reboot').catch(e => snack('Error: ' + e.message));
+    }
+    $('rebBtn').addEventListener('click', () => handleReboot($('rebBtn')));
+    $('rebBtn2').addEventListener('click', () => handleReboot($('rebBtn2')));
+
+    /* Export / Import Config (Download/NekoZygisk-config.txt) */
+    const CFG_EXPORT_PATH = '/sdcard/Download/NekoZygisk-config.txt';
+    $('expCfgBtn').addEventListener('click', async () => {
+      popEl($('expCfgBtn'));
+      try {
+        const out = await sh(`
+          mkdir -p /sdcard/Download
+          {
+            echo "# NekoZygisk Config"
+            echo "[CONF]"
+            cat ${CONF} 2>/dev/null || true
+            echo "[APPS]"
+            cat ${APPS_CONF} 2>/dev/null || true
+          } > "${CFG_EXPORT_PATH}"
+          chmod 664 "${CFG_EXPORT_PATH}" 2>/dev/null || true
+          cat "${CFG_EXPORT_PATH}"
+        `);
+        try { await navigator.clipboard.writeText(out); } catch (_) {}
+        snack(t('cfg_exp_ok'));
+      } catch (e) { snack('Error: ' + e.message); }
+    });
+    $('impCfgBtn').addEventListener('click', async () => {
+      popEl($('impCfgBtn'));
+      try {
+        const res = await sh(`
+          [ -f "${CFG_EXPORT_PATH}" ] || { echo "NOT_FOUND"; exit 0; }
+          mkdir -p /data/adb/nekozygisk
+          chmod 755 /data/adb/nekozygisk 2>/dev/null || true
+          awk '/^\\[CONF\\]/{m=1;next} /^\\[APPS\\]/{m=2;next} m==1 && /^[A-Z_]+=[01]$/{print}' "${CFG_EXPORT_PATH}" > ${CONF}
+          pm list packages 2>/dev/null | sed 's/^package://' > /data/local/tmp/.neko_inst
+          awk 'NR==FNR{inst[$1]=1;next} /^\\[APPS\\]/{m=1;next} /^\\[/{m=0} m==1 && /^[a-zA-Z0-9._-]+$/ && ($1 in inst){print $1}' /data/local/tmp/.neko_inst "${CFG_EXPORT_PATH}" > ${APPS_CONF}
+          rm -f /data/local/tmp/.neko_inst
+          chmod 644 ${CONF} ${APPS_CONF}
+          echo "OK"
+        `);
+        if (res.trim() === 'NOT_FOUND') { snack(t('cfg_imp_nf')); return; }
+        appsLoaded = false;
+        await load();
+        snack(t('cfg_imp_ok'));
+      } catch (e) { snack('Error: ' + e.message); }
+    });
+
+    /* Stealth Apps */
+    function fetchLabelsFor(pkgs) {
+      try {
+        if (typeof window.ksu?.getPackagesInfo === 'function' && pkgs.length) {
+          const info = JSON.parse(window.ksu.getPackagesInfo(JSON.stringify(pkgs)));
+          if (Array.isArray(info)) info.forEach(x => { if (x?.packageName && x?.appLabel) pkgLabels[x.packageName] = x.appLabel; });
+        } else if (typeof window.$packageManager?.getApplicationInfo === 'function') {
+          pkgs.forEach(p => {
+            try {
+              const ai = window.$packageManager.getApplicationInfo(p, 0, 0);
+              const lbl = ai?.getLabel?.();
+              if (lbl) pkgLabels[p] = String(lbl);
+            } catch (_) {}
+          });
+        }
+      } catch (_) {}
+    }
+
+    async function loadApps() {
+      try {
+        const raw = await sh(`pm list packages -3 2>/dev/null | sed 's/^package://' | sort; echo "---S---"; cat ${APPS_CONF} 2>/dev/null || true`);
+        const [pPart, sPart] = raw.split('---S---');
+        userPkgs = (pPart || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        stealthSet = new Set((sPart || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+        fetchLabelsFor(userPkgs);
+        appsLoaded = true;
+        renderApps();
+      } catch (e) {
+        $('appList').innerHTML = `<div class="row"><div class="rn">${esc(e.message)}</div></div>`;
+      }
+    }
+
+    async function loadSysApps() {
+      if (sysLoaded) return;
+      $('appList').innerHTML = `<div class="row"><div class="rn">${t('loading')}</div></div>`;
+      try {
+        const raw = await sh(`pm list packages -s 2>/dev/null | sed 's/^package://' | sort`);
+        sysPkgs = (raw || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+        fetchLabelsFor(sysPkgs);
+        sysLoaded = true;
+      } catch (e) { snack('Error: ' + e.message); }
+    }
+
+    async function saveStealthApps() {
+      const data = [...stealthSet].sort().join('\\n');
+      try {
+        await sh(`mkdir -p /data/adb/nekozygisk; printf '${data ? data + '\\n' : ''}' > ${APPS_CONF}; chmod 644 ${APPS_CONF}`);
+        snack(t('apps_saved'));
+      } catch (e) { snack('Error: ' + e.message); }
+    }
+
+    function esc(s) {
+      return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+    }
+
+    function renderApps() {
+      const q = ($('appSearch').value || '').trim().toLowerCase();
+      const pool = appFilter === 'sys' ? sysPkgs
+                 : appFilter === 'on' ? [...stealthSet]
+                 : userPkgs;
+      let list = pool.filter(p => {
+        if (!q) return true;
+        const lbl = (pkgLabels[p] || '').toLowerCase();
+        return p.toLowerCase().includes(q) || lbl.includes(q);
+      });
+      list.sort((a, b) => (stealthSet.has(b) - stealthSet.has(a)) || (pkgLabels[a] || a).localeCompare(pkgLabels[b] || b));
+      const isWl = $('f_WHITELIST_MODE')?.checked;
+      if ($('appsTitle')) $('appsTitle').textContent = t(isWl ? 'sec_apps_wl' : 'sec_apps');
+      $('appCnt').textContent = `${stealthSet.size} ${t(isWl ? 'allowed_cnt' : 'hidden_cnt')}`;
+      if (!list.length) {
+        $('appList').innerHTML = `<div class="row"><div class="rn">${t('no_apps')}</div></div>`;
+        return;
+      }
+      $('appList').innerHTML = list.slice(0, 150).map(pkg => {
+        const on = stealthSet.has(pkg);
+        const title = pkgLabels[pkg] || pkg.split('.').pop();
+        const ch = (title[0] || '?').toUpperCase();
+        return `<label class="row"><div class="rl"><div class="aico"><img src="ksu://icon/${encodeURIComponent(pkg)}" loading="lazy" alt="" onerror="this.parentNode.textContent='${esc(ch)}'"></div><div class="rt"><div class="rn">${esc(title)}</div><div class="rd">${esc(pkg)}</div></div></div><span class="sw"><input type="checkbox" data-pkg="${esc(pkg)}" ${on ? 'checked' : ''}><span class="tr"></span></span></label>`;
+      }).join('');
+      document.querySelectorAll('#appList input[data-pkg]').forEach(inp => {
+        inp.addEventListener('change', () => {
+          if (inp.checked) stealthSet.add(inp.dataset.pkg);
+          else stealthSet.delete(inp.dataset.pkg);
+          const isWl = $('f_WHITELIST_MODE')?.checked;
+          if ($('appsTitle')) $('appsTitle').textContent = t(isWl ? 'sec_apps_wl' : 'sec_apps');
+          $('appCnt').textContent = `${stealthSet.size} ${t(isWl ? 'allowed_cnt' : 'hidden_cnt')}`;
+          saveStealthApps();
+        });
+      });
+    }
+
+    $('appSearch').addEventListener('input', renderApps);
+    document.querySelectorAll('#appFilters button').forEach(ch => {
+      ch.addEventListener('click', async () => {
+        document.querySelectorAll('#appFilters button').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        $('appThumb').style.transform = `translateX(${Number(ch.dataset.idx) * 100}%)`;
+        appFilter = ch.dataset.af;
+        if (appFilter === 'sys' && !sysLoaded) await loadSysApps();
+        renderApps();
+      });
+    });
+
+    /* Logs */
+    document.querySelectorAll('#logFilters .chip').forEach(ch => {
+      ch.addEventListener('click', () => {
+        document.querySelectorAll('#logFilters .chip').forEach(x => x.classList.remove('on'));
+        ch.classList.add('on');
+        logFilter = ch.dataset.f;
+        fetchLog();
+      });
+    });
+
+    async function fetchLog() {
+      try {
+        const tags = LOG_TAGS[logFilter] || LOG_TAGS.all;
+        const out = await sh(`logcat -d -s ${tags} 2>/dev/null | tail -n 80`);
+        $('logBox').textContent = out.trim() || t('no_logs');
+      } catch (e) { $('logBox').textContent = e.message; }
+    }
+    function startLog() { stopLog(); if (!auto) return; fetchLog(); lt = setInterval(fetchLog, 3000); }
+    function stopLog() { if (lt) { clearInterval(lt); lt = null; } }
+    $('togLog').addEventListener('click', () => {
+      auto = !auto; $('togLog').textContent = auto ? t('btn_pause') : t('btn_resume');
+      if (auto) startLog(); else stopLog();
+    });
+    $('clrLog').addEventListener('click', async () => {
+      try { await sh('logcat -c'); $('logBox').textContent = t('log_clr'); snack(t('log_clr')); }
+      catch (e) { snack('Error: ' + e.message); }
+    });
+    $('expLog').addEventListener('click', async () => {
+      const k = lastDiag.kv || {};
+      const report = [
+        `=== NekoZygisk ${k.VER || '1.3'} Diagnostic ===`,
+        `ABI=${k.ABI || '?'} | Kernel=${k.KERN || '?'} | SELinux=${k.SEL || '?'}`,
+        `init TracerPid=${k.TPID || '?'} | Root=${k.RMGR || '?'} | SUSFS=${k.SUS || '?'}`,
+        '', '--- neko.conf ---', lastDiag.conf || '(default)',
+        '', '--- Zygisk modules ---', lastDiag.mods || '(none)',
+        '', '--- logcat ---', $('logBox').textContent
+      ].join('\n');
+      try { await navigator.clipboard.writeText(report); snack(t('rep_ok')); }
+      catch (_) { snack(t('rep_fail')); }
+    });
+
+    load();
+  </script>
+</body>
+</html>

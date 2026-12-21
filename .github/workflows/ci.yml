@@ -1,0 +1,30 @@
+name: Build NekoZygisk
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          submodules: "recursive"
+          fetch-depth: 0
+
+      - name: Setup NDK_PATH
+        run: echo "NDK_PATH=$ANDROID_NDK_LATEST_HOME" >> $GITHUB_ENV
+
+      - name: Build release (arm64-v8a + armeabi-v7a)
+        run: |
+          make release ARCHS="arm64-v8a armeabi-v7a" -j$(nproc)
+
+      - name: Upload NekoZygisk release
+        uses: actions/upload-artifact@v7
+        with:
+          name: NekoZygisk-release
+          path: "build/out/NekoZygisk-*-release.zip"
+          archive: false
