@@ -1,6 +1,6 @@
 {
-  "version": "2.0.2",
-  "versionCode": 690,
-  "zipUrl": "https://github.com/uivie/NekoZygisk/releases/download/v2.0.2/NekoZygisk-2.0.2.zip",
+  "version": "2.0.3",
+  "versionCode": 691,
+  "zipUrl": "https://github.com/uivie/NekoZygisk/releases/download/v2.0.3/NekoZygisk-2.0.3.zip",
   "changelog": "https://raw.githubusercontent.com/uivie/NekoZygisk/main/changelog.md"
 }
