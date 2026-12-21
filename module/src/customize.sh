@@ -106,6 +106,14 @@ chmod +x "/data/adb/service.d/nekozygisk.sh"
 
 # Ensure config folder exists
 mkdir -p /data/adb/nekozygisk
+# Migrate from legacy module ID (zygisksu -> nekozygisk) without wiping /data/adb/nekozygisk
+if [ -d /data/adb/modules/zygisksu ]; then
+  ui_print "- Migrating from legacy zygisksu ID to nekozygisk"
+  rm -f /data/adb/modules/zygisksu/uninstall.sh
+  touch /data/adb/modules/zygisksu/disable
+  touch /data/adb/modules/zygisksu/remove
+fi
+rm -rf /data/adb/modules_update/zygisksu 2>/dev/null || true
 
 mv "$TMPDIR/sepolicy.rule" "$MODPATH"
 
