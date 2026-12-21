@@ -4,8 +4,8 @@ API_LEVEL ?= 25
 ARCHS ?= arm64-v8a armeabi-v7a x86 x86_64
 ARCH ?= arm64-v8a
 
-VER_NAME ?= 2.0.2
-VER_CODE ?= $(shell echo $$((689 + $$(git -C "$(ROOT_DIR)" rev-list HEAD --count 2>/dev/null || echo 1))))
+VER_NAME ?= 2.0.5
+VER_CODE ?= 693
 COMMIT_HASH ?= $(shell git -C "$(ROOT_DIR)" rev-parse --verify --short HEAD 2>/dev/null || echo unknown)
 
 MIN_APATCH_VERSION ?= 10655
