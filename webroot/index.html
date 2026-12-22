@@ -1,118 +1,89 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="ice">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
   <meta name="color-scheme" content="dark">
   <title>NekoZygisk</title>
   <style>
+    /* Material 3 Expressive (MD3E) Tonal Dark Palette */
     :root{
-      --bg:#09080E;
-      --s1:rgba(22,19,34,.62);
-      --s2:rgba(32,28,50,.72);
-      --s3:rgba(44,38,68,.86);
-      --pri:#C2AEF5;
-      --on-pri:#1F1245;
-      --pri-c:rgba(116,92,188,.34);
-      --pri-line:rgba(194,174,245,.30);
-      --on-pri-c:#EFE9FF;
-      --pri-s:rgba(194,174,245,.13);
-      --txt:#F0EEF6;
-      --sub:#8E88A3;
-      --ok:#7AD8A8;
-      --ok-bg:rgba(122,216,168,.12);
-      --warn:#EBC074;
-      --warn-bg:rgba(235,192,116,.12);
-      --err:#F09A92;
-      --err-bg:rgba(240,154,146,.14);
-      --line:rgba(255,255,255,.09);
-      --line-hi:rgba(255,255,255,.15);
-      --rim:inset 0 1px 0 rgba(255,255,255,.06);
-      --gsh:0 12px 30px rgba(0,0,0,.44);
-      --ease:cubic-bezier(.25,.1,.25,1);
-      --spring:cubic-bezier(.22,1.28,.36,1);
-      --decel:cubic-bezier(.16,1,.3,1);
+      --bg:#121116;
+      --s1:#1D1B22;
+      --s2:#27242E;
+      --s3:#322E3B;
+      --pri:#D0BCFF;
+      --on-pri:#381E72;
+      --pri-c:#4F378B;
+      --pri-line:rgba(208,188,255,.32);
+      --on-pri-c:#EADDFF;
+      --pri-s:rgba(208,188,255,.14);
+      --txt:#E6E1EB;
+      --sub:#9E98A8;
+      --ok:#8EE3B6;
+      --ok-bg:rgba(142,227,182,.14);
+      --warn:#F6CC7F;
+      --warn-bg:rgba(246,204,127,.14);
+      --err:#FFB4AB;
+      --err-bg:rgba(147,0,10,.45);
+      --line:rgba(255,255,255,.07);
+      --line-hi:rgba(255,255,255,.14);
+      --ease:cubic-bezier(.2,0,0,1);
+      --spring:cubic-bezier(.34,1.56,.64,1);
+      --decel:cubic-bezier(.05,.7,.1,1);
     }
     :root[data-theme="sakura"]{
-      --bg:#0B080A;--s1:rgba(30,20,27,.62);--s2:rgba(44,29,39,.72);--s3:rgba(58,38,52,.86);
-      --pri:#EBA6C0;--on-pri:#4A102A;--pri-c:rgba(148,58,96,.34);--pri-line:rgba(235,166,192,.30);--on-pri-c:#FDEBF2;
-      --pri-s:rgba(235,166,192,.13);--txt:#F4ECF0;--sub:#A18E97;
+      --bg:#151113;--s1:#211A1E;--s2:#2C2228;--s3:#382B33;
+      --pri:#FFB0CA;--on-pri:#5C1132;--pri-c:#782948;--pri-line:rgba(255,176,202,.32);--on-pri-c:#FFD9E4;
+      --pri-s:rgba(255,176,202,.14);--txt:#EFE0E5;--sub:#AD9AA1;
     }
     :root[data-theme="ice"]{
-      --bg:#060A0F;--s1:rgba(16,25,36,.62);--s2:rgba(22,36,52,.72);--s3:rgba(30,48,70,.86);
-      --pri:#82CBEF;--on-pri:#06293D;--pri-c:rgba(42,108,148,.34);--pri-line:rgba(130,203,239,.30);--on-pri-c:#E4F5FE;
-      --pri-s:rgba(130,203,239,.13);--txt:#ECF3F8;--sub:#8196A8;
+      --bg:#0F1317;--s1:#181E24;--s2:#212932;--s3:#2B3540;
+      --pri:#8CD0FF;--on-pri:#00344F;--pri-c:#004B70;--pri-line:rgba(140,208,255,.32);--on-pri-c:#CBE6FF;
+      --pri-s:rgba(140,208,255,.14);--txt:#E1E9F0;--sub:#8FA0B0;
     }
     :root[data-theme="peach"]{
-      --bg:#0D0907;--s1:rgba(32,22,18,.62);--s2:rgba(46,32,26,.72);--s3:rgba(62,42,34,.86);
-      --pri:#EBB292;--on-pri:#4A1D06;--pri-c:rgba(148,74,42,.34);--pri-line:rgba(235,178,146,.30);--on-pri-c:#FDEEE6;
-      --pri-s:rgba(235,178,146,.13);--txt:#F6EFEA;--sub:#A69086;
+      --bg:#161210;--s1:#221C19;--s2:#2E2521;--s3:#3A2F2A;
+      --pri:#FFB68D;--on-pri:#542100;--pri-c:#74340C;--pri-line:rgba(255,182,141,.32);--on-pri-c:#FFDBC8;
+      --pri-s:rgba(255,182,141,.14);--txt:#F0E2DB;--sub:#AE9B92;
     }
     :root[data-theme="mint"]{
-      --bg:#060B09;--s1:rgba(16,28,24,.62);--s2:rgba(23,40,34,.72);--s3:rgba(32,54,46,.86);
-      --pri:#7EDBB6;--on-pri:#073020;--pri-c:rgba(34,106,80,.34);--pri-line:rgba(126,219,182,.30);--on-pri-c:#E0FAEE;
-      --pri-s:rgba(126,219,182,.13);--txt:#EBF4F0;--sub:#819B90;
+      --bg:#0F1412;--s1:#18201D;--s2:#212B27;--s3:#2B3833;
+      --pri:#7BDCA8;--on-pri:#003821;--pri-c:#005233;--pri-line:rgba(123,220,168,.32);--on-pri-c:#A6F5CA;
+      --pri-s:rgba(123,220,168,.14);--txt:#E0EBE6;--sub:#8EA39A;
     }
     :root[data-theme="mono"]{
-      --bg:#08080A;--s1:rgba(22,22,26,.66);--s2:rgba(32,32,38,.74);--s3:rgba(44,44,52,.88);
-      --pri:#D8DBE4;--on-pri:#141518;--pri-c:rgba(90,92,106,.38);--pri-line:rgba(216,219,228,.26);--on-pri-c:#F6F7FA;
-      --pri-s:rgba(216,219,228,.12);--txt:#F2F2F6;--sub:#8E909C;
+      --bg:#111113;--s1:#1B1B1F;--s2:#25252A;--s3:#303037;
+      --pri:#E2E2E8;--on-pri:#1A1A1E;--pri-c:#3B3B44;--pri-line:rgba(226,226,232,.26);--on-pri-c:#F7F7FA;
+      --pri-s:rgba(226,226,232,.12);--txt:#EBEBF0;--sub:#9A9AA6;
     }
 
     *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
     html,body{
       margin:0;padding:0;width:100%;height:100%;overflow:hidden;
       background:var(--bg);color:var(--txt);
-      font-family:-apple-system,'SF Pro Display','Inter','Google Sans','Roboto',system-ui,sans-serif;
+      font-family:'Google Sans','SF Pro Display','Inter','Roboto',system-ui,sans-serif;
       -webkit-font-smoothing:antialiased;
-      transition:background .3s var(--ease), color .3s var(--ease);
+      transition:background .28s var(--ease), color .28s var(--ease);
       overscroll-behavior:none;
-    }
-    body{
-      background-image:
-        radial-gradient(ellipse 85% 40% at 15% 0%, color-mix(in srgb,var(--pri) 16%, transparent), transparent 55%),
-        radial-gradient(ellipse 65% 35% at 88% 22%, color-mix(in srgb,var(--pri) 9%, transparent), transparent 55%),
-        radial-gradient(ellipse 75% 40% at 50% 100%, color-mix(in srgb,var(--pri) 7%, transparent), transparent 55%);
     }
     .scroll-wrap{
       width:100%;height:100%;overflow-y:auto;overflow-x:hidden;
       -webkit-overflow-scrolling:touch;touch-action:pan-y;overscroll-behavior-x:none;
-      padding:calc(16px + env(safe-area-inset-top)) 0 calc(108px + env(safe-area-inset-bottom));
+      padding:calc(16px + env(safe-area-inset-top)) 0 calc(102px + env(safe-area-inset-bottom));
       scrollbar-width:none;
     }
     .scroll-wrap::-webkit-scrollbar{display:none}
     main{max-width:460px;margin:0 auto;padding:0 16px;overflow-x:hidden}
     svg{display:block;flex:none}
 
-    @keyframes slideR{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-    @keyframes slideL{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
-    @keyframes headIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-    @keyframes iosRise{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
-    @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.28);opacity:.5}}
-    @keyframes sheen{0%{transform:translateX(-130%) skewX(-22deg)}100%{transform:translateX(260%) skewX(-22deg)}}
-    @keyframes icoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-2.5px)}}
-    @keyframes chkDraw{from{stroke-dashoffset:20}to{stroke-dashoffset:0}}
-    .hero-ico .chk{stroke-dasharray:20;stroke-dashoffset:0;animation:chkDraw .55s var(--decel) .15s both}
-    @keyframes iosJelly{0%{transform:scale(1)}35%{transform:scale(1.07,.93)}70%{transform:scale(.98,1.02)}100%{transform:scale(1)}}
-    @keyframes iosTap{0%{transform:scale(1)}45%{transform:scale(.94)}80%{transform:scale(1.02)}100%{transform:scale(1)}}
+    @keyframes m3Enter{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+    @keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.22);opacity:.5}}
     @keyframes spinOnce{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-    @keyframes icoPop{0%{transform:scale(1)}45%{transform:scale(1.16)}80%{transform:scale(.97)}100%{transform:scale(1)}}
 
-    .top{animation:headIn .36s var(--decel) both}
-    .panel.in-r{animation:slideR .30s var(--decel) both}
-    .panel.in-l{animation:slideL .30s var(--decel) both}
-    .panel .hero{animation:iosRise .38s var(--decel) both}
-    .panel .tile{animation:iosRise .36s var(--decel) both}
-    .panel .tile:nth-child(2){animation-delay:.035s}
-    .panel .tile:nth-child(3){animation-delay:.07s}
-    .panel .tile:nth-child(4){animation-delay:.105s}
-    .panel .sheet,.panel .log{animation:iosRise .38s var(--decel) .05s both}
-    .pop-anim{animation:iosTap .34s var(--spring)}
-    .jelly-anim{animation:iosJelly .38s var(--spring)}
-    .spin-anim svg{animation:spinOnce .55s var(--decel)}
-    .ico-pop{animation:icoPop .34s var(--spring)}
-    .pulling{animation:none !important;transition:none !important;will-change:transform;z-index:5}
-    .pull-back{animation:none !important;transition:transform .46s var(--spring) !important}
+    .top{animation:m3Enter .28s var(--decel) both}
+    .panel.in-r,.panel.in-l{animation:m3Enter .24s var(--decel) both}
+    .spin-anim svg{animation:spinOnce .5s var(--ease)}
     .hidden{display:none}
 
     /* Expressive Header */
@@ -145,240 +116,231 @@
       transition:transform .2s var(--spring), opacity .16s, box-shadow .16s;
     }
     .dot.on{opacity:1;transform:scale(1.08);box-shadow:0 0 0 1.5px var(--s2), 0 0 0 3px var(--txt)}
-    .dot[data-t="amethyst"]{background:#C2AEF5}
-    .dot[data-t="sakura"]{background:#EBA6C0}
-    .dot[data-t="ice"]{background:#82CBEF}
-    .dot[data-t="peach"]{background:#EBB292}
-    .dot[data-t="mint"]{background:#7EDBB6}
-    .dot[data-t="mono"]{background:#C8CBD4}
+    .dot[data-t="amethyst"]{background:#D0BCFF}
+    .dot[data-t="sakura"]{background:#FFB0CA}
+    .dot[data-t="ice"]{background:#8CD0FF}
+    .dot[data-t="peach"]{background:#FFB68D}
+    .dot[data-t="mint"]{background:#7BDCA8}
+    .dot[data-t="mono"]{background:#E2E2E8}
 
-    /* Hero */
+    /* MD3E Expressive Hero Card */
     .hero{
-      position:relative;overflow:hidden;padding:17px 16px 15px;border-radius:18px;cursor:pointer;margin-bottom:16px;
-      background:
-        radial-gradient(90% 110% at 0% 0%, color-mix(in srgb,var(--pri) 14%, transparent), transparent 60%),
-        var(--s1);
-      backdrop-filter:blur(26px) saturate(155%);-webkit-backdrop-filter:blur(26px) saturate(155%);
-      color:var(--txt);border:1px solid var(--line-hi);
-      box-shadow:var(--rim), 0 12px 28px rgba(0,0,0,.42);
-      transition:transform .18s var(--spring);
+      position:relative;overflow:hidden;padding:18px 18px 16px;border-radius:28px;cursor:pointer;margin-bottom:18px;
+      background:linear-gradient(145deg, color-mix(in srgb, var(--pri-c) 46%, var(--s1)) 0%, var(--s1) 100%);
+      color:var(--txt);
+      transition:transform .22s var(--spring), border-radius .22s var(--ease);
     }
-    .hero.bad{background:rgba(78,30,34,.72);color:#FFDAD6;border-color:rgba(240,154,146,.28)}
-    .hero-sheen{
-      position:absolute;inset:0;width:42%;pointer-events:none;
-      background:linear-gradient(90deg,transparent,rgba(255,255,255,.07),transparent);
-      transform:translateX(-130%) skewX(-22deg);
-    }
-    .hero.shine .hero-sheen{animation:sheen .8s var(--ease) forwards}
-    .hero-top{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+    .hero:active{transform:scale(.982);border-radius:20px}
+    .hero.bad{background:var(--err-bg);color:#FFDAD6}
+    .hero-sheen{display:none}
+    .hero-top{display:flex;align-items:center;gap:14px}
     .hero-ico{
-      width:44px;height:44px;border-radius:13px;flex:none;display:grid;place-items:center;
-      overflow:hidden;padding:0;
-      background:var(--pri-s);border:1px solid var(--pri-line);color:var(--pri);
+      width:48px;height:48px;border-radius:18px;flex:none;display:grid;place-items:center;
+      overflow:hidden;padding:0;background:var(--pri-c);color:var(--on-pri-c);
     }
     .hero-ico img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
-    .hero.bad .hero-ico{color:#FFDAD6;border-color:rgba(255,180,171,.3);background:rgba(120,40,45,.45);box-shadow:none}
-    .hero-h{font-size:16.5px;font-weight:700;letter-spacing:-.3px;display:flex;align-items:center;gap:8px}
-    .live-dot{width:7px;height:7px;border-radius:50%;background:var(--ok);display:inline-block;animation:pulseDot 2.4s ease-in-out infinite}
+    .hero.bad .hero-ico{color:#FFDAD6;background:rgba(147,0,10,.6)}
+    .hero-h{font-size:17.5px;font-weight:750;letter-spacing:-.35px;display:flex;align-items:center;gap:8px}
+    .live-dot{width:8px;height:8px;border-radius:50%;background:var(--ok);display:inline-block;animation:pulseDot 2.4s ease-in-out infinite}
     .hero.bad .live-dot{background:var(--err);animation:none}
-    .hero-p{font-size:12px;color:var(--sub);margin-top:2px}
-    .hero.bad .hero-p{color:rgba(255,218,214,.8)}
-    .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px;position:relative;z-index:1}
+    .hero-p{font-size:12.5px;color:var(--sub);margin-top:2px;font-weight:500}
+    .hero.bad .hero-p{color:rgba(255,218,214,.85)}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
     .htag{
-      font-size:11px;font-weight:600;padding:4px 9px;border-radius:8px;
-      background:rgba(10,9,16,.38);border:1px solid rgba(255,255,255,.09);color:rgba(240,238,246,.88);
+      font-size:11.5px;font-weight:600;padding:5px 11px;border-radius:999px;
+      background:rgba(0,0,0,.24);color:var(--on-pri-c);
     }
 
-    /* Section Header */
+    /* MD3E Section Header */
     .sec{
-      margin:0 4px 8px;font-size:11px;font-weight:650;color:var(--sub);
-      text-transform:uppercase;letter-spacing:.7px;
-      display:flex;justify-content:space-between;align-items:center;
+      margin:2px 6px 9px;font-size:12px;font-weight:700;color:var(--pri);
+      letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center;
     }
-    .sec span{font-size:11px;text-transform:none;letter-spacing:0;font-weight:500;opacity:.82}
+    .sec span{font-size:11.5px;font-weight:600;color:var(--sub)}
 
-    /* Balanced Horizontal 2x2 Environment Grid */
-    .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+    /* MD3E 2x2 Expressive Bento Grid */
+    .bento{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:18px}
     .tile{
-      position:relative;
-      background:var(--s1);
-      backdrop-filter:blur(24px) saturate(145%);-webkit-backdrop-filter:blur(24px) saturate(145%);
-      border-radius:15px;padding:11px 12px;border:1px solid var(--line);box-shadow:var(--rim);
-      display:flex;flex-direction:row;align-items:center;gap:10px;min-width:0;
-      transition:transform .16s var(--spring), background .18s;
+      background:var(--s1);border-radius:22px;padding:13px 14px;
+      display:flex;flex-direction:row;align-items:center;gap:11px;min-width:0;
+      transition:transform .2s var(--spring), border-radius .2s var(--ease), background .16s;
     }
-    .tile:active{transform:scale(.97);background:var(--s2)}
+    .tile:active{transform:scale(.96);border-radius:14px;background:var(--s2)}
     .tile > div:last-child{min-width:0;flex:1}
     .tico{
-      width:30px;height:30px;border-radius:9px;display:grid;place-items:center;flex:none;
-      background:rgba(255,255,255,.04);color:var(--sub);border:1px solid var(--line);
+      width:36px;height:36px;border-radius:14px;display:grid;place-items:center;flex:none;
+      background:var(--s2);color:var(--sub);
     }
-    .tico.ok{background:var(--ok-bg);color:var(--ok);border-color:rgba(122,216,168,.16)}
-    .tico.warn{background:var(--warn-bg);color:var(--warn);border-color:rgba(235,192,116,.18)}
-    .tico.err{background:var(--err-bg);color:var(--err);border-color:rgba(240,154,146,.18)}
-    .tico.pri{background:var(--pri-s);color:var(--pri);border-color:var(--pri-line)}
-    .tval{font-size:13px;font-weight:600;line-height:1.2;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tico.ok{background:var(--ok-bg);color:var(--ok)}
+    .tico.warn{background:var(--warn-bg);color:var(--warn)}
+    .tico.err{background:var(--err-bg);color:var(--err)}
+    .tico.pri{background:var(--pri-c);color:var(--on-pri-c)}
+    .tval{font-size:13.5px;font-weight:700;line-height:1.2;letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
     .tval.ok{color:var(--ok)}
     .tval.warn{color:var(--warn)}
     .tval.err{color:var(--err)}
-    .tlbl{font-size:10.5px;color:var(--sub);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .tlbl{font-size:11px;color:var(--sub);margin-top:2px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-    /* Cohesive Glass Sheet */
+    /* MD3E Android 16 Segmented List Cards (22px outer / 6px inner + 2px gap!) */
     .sheet{
-      border-radius:14px;overflow:hidden;margin-bottom:16px;
-      background:var(--s1);
-      backdrop-filter:blur(24px) saturate(140%);-webkit-backdrop-filter:blur(24px) saturate(140%);
-      border:1px solid var(--line);box-shadow:var(--rim);
+      display:flex;flex-direction:column;gap:2.5px;
+      background:transparent;margin-bottom:18px;
     }
     .row{
       display:flex;align-items:center;justify-content:space-between;gap:12px;
-      padding:12.5px 15px;position:relative;
+      padding:14px 16px;background:var(--s1);border-radius:6px;
+      transition:background .15s, border-radius .2s var(--ease), transform .18s var(--spring);
     }
-    .row:not(:last-child)::after{
-      content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:rgba(255,255,255,.06);
-    }
-    label.row{cursor:pointer;transition:background .28s var(--decel), transform .24s var(--spring)}
-    label.row:active{background:rgba(255,255,255,.075);transform:scale(.992);transition:background .06s, transform .08s}
-    .adv-det{margin-bottom:16px}
+    .row:first-child{border-top-left-radius:22px;border-top-right-radius:22px}
+    .row:last-child{border-bottom-left-radius:22px;border-bottom-right-radius:22px}
+    .row:only-child{border-radius:22px}
+    label.row{cursor:pointer}
+    label.row:active{background:var(--s2);border-radius:16px}
+
+    .adv-det{margin-bottom:18px}
     .adv-det > summary{
       list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;
-      padding:12px 15px;border-radius:16px;font-size:12.5px;font-weight:600;color:var(--sub);
-      background:var(--s1);border:1px solid var(--line);box-shadow:var(--rim);
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
-      transition:color .18s, background .18s;user-select:none;
+      padding:14px 18px;border-radius:22px;font-size:13px;font-weight:700;color:var(--txt);
+      background:var(--s1);transition:background .16s, border-radius .2s;user-select:none;
     }
     .adv-det > summary::-webkit-details-marker{display:none}
-    .adv-det[open] > summary{color:var(--txt);border-bottom-left-radius:0;border-bottom-right-radius:0;border-bottom-color:transparent}
-    .adv-det > summary svg{transition:transform .24s var(--spring)}
-    .adv-det[open] > summary svg{transform:rotate(180deg);color:var(--pri)}
-    .adv-det .sheet{margin-bottom:0;border-top-left-radius:0;border-top-right-radius:0;border-top-color:rgba(255,255,255,.05)}
-    .rl{display:flex;align-items:center;gap:11px;min-width:0}
-    .rico{
-      width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.05);color:var(--pri);
-      border:1px solid rgba(255,255,255,.07);display:grid;place-items:center;flex:none;
-    }
+    .adv-det[open] > summary{border-bottom-left-radius:6px;border-bottom-right-radius:6px;margin-bottom:2.5px;background:var(--s2)}
+    .adv-det > summary svg{transition:transform .24s var(--spring);color:var(--pri)}
+    .adv-det[open] > summary svg{transform:rotate(180deg)}
+    .adv-det .sheet{margin-bottom:0}
+    .adv-det .sheet .row:first-child{border-top-left-radius:6px;border-top-right-radius:6px}
+
+    .rl{display:flex;align-items:center;gap:12px;min-width:0}
     .aico{
-      width:36px;height:36px;border-radius:11px;background:rgba(255,255,255,.06);color:var(--pri);
-      border:1px solid rgba(255,255,255,.08);display:grid;place-items:center;flex:none;overflow:hidden;font-size:14px;font-weight:700;
+      width:38px;height:38px;border-radius:14px;background:var(--s2);color:var(--pri);
+      display:grid;place-items:center;flex:none;overflow:hidden;font-size:14px;font-weight:700;
     }
     .aico img{width:100%;height:100%;object-fit:cover;display:block}
     .rt{min-width:0}
-    .rn{font-size:13.8px;font-weight:550;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    .rd{font-size:11.3px;color:var(--sub);margin-top:1.5px;line-height:1.3}
+    .rn{font-size:14.2px;font-weight:650;letter-spacing:-.15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .rd{font-size:11.5px;color:var(--sub);margin-top:2px;line-height:1.35}
 
-    /* Strict Compact Glass Switch (no glow) */
-    .sw{position:relative;width:42px;height:23px;flex:none}
+    /* Authentic Material 3 Expressive Switch */
+    .sw{position:relative;width:48px;height:28px;flex:none}
     .sw input{position:absolute;opacity:0;width:0;height:0}
     .tr{
       position:absolute;inset:0;border-radius:999px;
-      background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.10);
-      transition:background .22s var(--decel), border-color .22s;
+      background:var(--s2);border:2px solid var(--sub);
+      transition:background .2s var(--ease), border-color .2s var(--ease);
     }
     .tr::after{
-      content:"";position:absolute;top:2px;left:2px;width:17px;height:17px;border-radius:999px;
-      background:#DCDCE6;
-      transition:transform .28s var(--spring), width .2s var(--spring), background .18s;
+      content:"";position:absolute;top:50%;left:5px;width:14px;height:14px;border-radius:999px;
+      background:var(--sub);transform:translateY(-50%);
+      transition:transform .24s var(--spring), width .2s var(--spring), height .2s var(--spring), background .18s;
     }
-    label.row:active .sw .tr::after{width:22px}
-    .sw input:checked + .tr{background:var(--pri);border-color:transparent}
-    .sw input:checked + .tr::after{transform:translateX(19px);background:#fff}
-    label.row:active .sw input:checked + .tr::after{width:22px;transform:translateX(14px)}
+    .sw input:checked + .tr{background:var(--pri);border-color:var(--pri)}
+    .sw input:checked + .tr::after{
+      width:20px;height:20px;background:var(--on-pri);
+      transform:translate(16px, -50%);
+    }
+    label.row:active .sw .tr::after{width:22px;height:22px}
 
-    /* Action Buttons */
-    .acts{display:flex;gap:8px;margin-bottom:14px}
+    /* MD3E Expressive Pill Buttons with Press Shape-Morph */
+    .acts{display:flex;gap:8px;margin-bottom:16px}
     .btn{
-      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-      padding:11.5px 10px;border-radius:14px;cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;
-      border:1px solid var(--line);background:var(--s1);color:var(--txt);
-      backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
-      box-shadow:var(--rim), 0 6px 18px rgba(0,0,0,.30);
-      transition:transform .14s var(--spring), background .16s, border-color .16s;white-space:nowrap;
+      flex:1;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+      height:44px;padding:0 14px;border-radius:999px;cursor:pointer;font:inherit;font-size:13px;font-weight:650;
+      border:0;background:var(--s2);color:var(--txt);
+      transition:transform .18s var(--spring), border-radius .18s var(--ease), background .16s;white-space:nowrap;
     }
-    .btn:active{transform:scale(.96);background:var(--s2)}
-    .btn.p{background:var(--pri-s);border-color:var(--pri-line);color:var(--pri)}
-    .btn.d{background:var(--err-bg);color:var(--err);border-color:rgba(240,154,146,.28)}
+    .btn:active{transform:scale(.96);border-radius:14px;background:var(--s3)}
+    .btn.p{background:var(--pri);color:var(--on-pri)}
+    .btn.p:active{background:color-mix(in srgb, var(--pri) 86%, #fff)}
+    .btn.d{background:var(--err-bg);color:var(--err)}
 
-    /* Segmented Control */
+    /* MD3E Connected Segmented Pill Group */
     .seg{
       position:relative;display:grid;grid-template-columns:repeat(3,1fr);
-      padding:3px;border-radius:14px;margin-bottom:16px;
-      background:var(--s1);border:1px solid var(--line);box-shadow:var(--rim);
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+      padding:4px;border-radius:999px;margin-bottom:16px;
+      background:var(--s1);
     }
+    .seg.seg4{grid-template-columns:repeat(4,1fr)}
     .seg-thumb{
-      position:absolute;top:3px;bottom:3px;left:3px;width:calc(33.333% - 2px);
-      border-radius:11px;pointer-events:none;z-index:0;
-      background:var(--pri-c);border:1px solid var(--pri-line);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.16);
+      position:absolute;top:4px;bottom:4px;left:4px;width:calc(33.333% - 2.7px);
+      border-radius:999px;pointer-events:none;z-index:0;
+      background:var(--pri-c);
       transition:transform .28s var(--spring);
     }
+    .seg.seg4 .seg-thumb{width:calc(25% - 2px)}
     .seg button{
-      position:relative;z-index:1;border:0;background:transparent;padding:7.5px 4px;
-      color:var(--sub);font:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:color .16s;white-space:nowrap;
+      position:relative;z-index:1;border:0;background:transparent;padding:9px 4px;
+      color:var(--sub);font:inherit;font-size:12px;font-weight:650;cursor:pointer;transition:color .16s;white-space:nowrap;
     }
     .seg button.on{color:var(--on-pri-c)}
 
-    /* Search & Logs */
+    /* Search, Chips & Logs */
     .srch{
-      width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--line);
-      background:var(--s1);color:var(--txt);font:inherit;font-size:13px;outline:none;margin-bottom:10px;
-      backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);box-shadow:var(--rim);
+      width:100%;height:46px;padding:0 18px;border-radius:999px;border:0;
+      background:var(--s2);color:var(--txt);font:inherit;font-size:13.5px;outline:none;margin-bottom:12px;
+      transition:box-shadow .18s;
     }
-    .srch:focus{border-color:var(--pri-line)}
+    .srch:focus{box-shadow:0 0 0 2px var(--pri)}
     .srch::placeholder{color:var(--sub)}
-    .chips{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+    .chips{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
     .chip{
-      padding:6.5px 12px;border-radius:10px;border:1px solid var(--line);background:var(--s1);color:var(--sub);
-      font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;box-shadow:var(--rim);
+      padding:8px 14px;border-radius:12px;border:0;background:var(--s2);color:var(--sub);
+      font:inherit;font-size:12px;font-weight:650;cursor:pointer;
+      transition:border-radius .18s, background .16s, color .16s;
     }
-    .chip.on{background:var(--pri-c);color:var(--on-pri-c);border-color:var(--pri-line)}
+    .chip.on{background:var(--pri-c);color:var(--on-pri-c);border-radius:999px}
     .log{
-      padding:13px;border-radius:18px;background:rgba(10,10,15,.82);color:#C4C9D8;
-      border:1px solid var(--line);box-shadow:var(--rim);
-      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.55;
+      padding:16px;border-radius:22px;background:var(--s1);color:#C8C5D4;
+      font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;line-height:1.6;
       max-height:360px;overflow:auto;white-space:pre-wrap;word-break:break-word;
     }
 
-    /* Snackbar */
+    /* MD3E Snackbar */
     .snack{
       position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));
       transform:translate(-50%,12px) scale(.94);opacity:0;pointer-events:none;z-index:30;
-      padding:8px 15px;border-radius:12px;background:var(--s3);color:var(--txt);
-      font-size:12px;font-weight:600;border:1px solid var(--line-hi);
-      backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);
-      transition:transform .26s var(--spring), opacity .18s;white-space:nowrap;
+      padding:10px 18px;border-radius:999px;background:var(--txt);color:var(--bg);
+      font-size:12.5px;font-weight:650;
+      transition:transform .24s var(--spring), opacity .18s;white-space:nowrap;
     }
     .snack.on{transform:translate(-50%,0) scale(1);opacity:1}
 
-    /* Sleek Horizontal Expanding-Pill Liquid Glass Dock */
+    /* MD3E Full-Width Bottom Navigation Bar */
     .nav-w{
       position:fixed;left:0;right:0;bottom:0;
-      display:flex;justify-content:center;padding:22px 20px calc(15px + env(safe-area-inset-bottom));
-      background:linear-gradient(180deg, transparent 0%, color-mix(in srgb,var(--bg) 78%, transparent) 55%, var(--bg) 100%);
-      pointer-events:none;z-index:20;
+      display:flex;justify-content:center;
+      padding:10px 12px calc(12px + env(safe-area-inset-bottom));
+      background:var(--s1);
+      border-top:1px solid var(--line);
+      pointer-events:auto;z-index:20;
     }
     .nav{
-      position:relative;pointer-events:auto;display:inline-flex;align-items:center;gap:4px;padding:5px;
-      border-radius:999px;overflow:hidden;
-      background:rgba(16,14,24,.84);
-      backdrop-filter:blur(34px) saturate(180%);-webkit-backdrop-filter:blur(34px) saturate(180%);
-      border:1px solid rgba(255,255,255,.11);
-      box-shadow:inset 0 1px 0 rgba(255,255,255,.08), 0 16px 38px rgba(0,0,0,.66);
+      position:relative;width:100%;max-width:480px;
+      display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
     }
     .nb{
-      position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;
-      height:40px;padding:0 14px;border:1px solid transparent;border-radius:999px;background:transparent;
-      color:var(--sub);font:inherit;font-size:12px;font-weight:650;cursor:pointer;
-      transition:color .22s var(--ease), background .24s var(--ease), border-color .24s var(--ease), padding .28s var(--spring), transform .15s var(--spring);white-space:nowrap;
+      position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:4px;
+      height:54px;padding:2px 0 0;border:0;border-radius:16px;background:transparent;
+      color:var(--sub);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;
+      transition:color .18s var(--ease);white-space:nowrap;
     }
-    .nb:active{transform:scale(.93)}
+    .nb::before{
+      content:"";position:absolute;top:2px;left:50%;width:60px;height:30px;border-radius:999px;
+      background:var(--pri-c);transform:translateX(-50%) scaleX(.45);opacity:0;
+      transition:transform .26s var(--spring), opacity .18s var(--ease);z-index:0;
+    }
+    .nb svg{
+      width:20px;height:20px;position:relative;z-index:1;margin:5px 0;
+      transition:color .18s, transform .2s var(--spring);
+    }
     .nb span{
-      display:inline-block;max-width:0;opacity:0;overflow:hidden;margin-left:-6px;
-      transition:max-width .28s var(--ease), opacity .2s var(--ease), margin-left .28s var(--ease);
+      display:block;position:relative;z-index:1;opacity:.85;
+      transition:opacity .18s, color .18s;
     }
-    .nb.on{color:var(--on-pri-c);padding:0 16px;background:var(--pri-c);border-color:var(--pri-line)}
-    .nb.on span{max-width:96px;opacity:1;margin-left:0}
-    .nb.on svg{animation:icoPop .36s var(--spring) both;color:var(--pri)}
+    .nb:active svg{transform:scale(.88)}
+    .nb.on{color:var(--txt);font-weight:700}
+    .nb.on::before{transform:translateX(-50%) scaleX(1);opacity:1}
+    .nb.on svg{color:var(--on-pri-c)}
+    .nb.on span{opacity:1;color:var(--txt)}
   </style>
 </head>
 <body>
@@ -387,7 +349,7 @@
     <div class="top">
       <div class="brand">
         <h1>NekoZygisk</h1>
-        <span id="ver" class="ver">1.3</span>
+        <span id="ver" class="ver" style="cursor:pointer" title="Check OTA update">2.0</span>
       </div>
       <div class="top-r">
         <button id="langBtn" class="lang" type="button" title="Language">EN</button>
@@ -484,11 +446,12 @@
     <!-- TAB 1: NEKOWHEEL -->
     <section id="p1" class="panel hidden">
       <div class="sec"><b data-i18n="sec_preset" style="font-weight:650">Stealth Preset</b> <span data-i18n="autosave">auto-save</span></div>
-      <div class="seg" id="presetBar">
+      <div class="seg seg4" id="presetBar">
         <div class="seg-thumb" id="presetThumb"></div>
         <button data-p="balance" data-idx="0" data-i18n="p_bal" type="button">Balanced</button>
         <button data-p="max" data-idx="1" data-i18n="p_max" type="button">Maximum</button>
-        <button data-p="compat" data-idx="2" data-i18n="p_com" type="button">Compatibility</button>
+        <button data-p="game" data-idx="2" data-i18n="p_game" type="button">Gaming</button>
+        <button data-p="compat" data-idx="3" data-i18n="p_com" type="button">Compat</button>
       </div>
 
       <div class="sec">NekoWheel</div>
@@ -568,11 +531,22 @@
     <section id="p2" class="panel hidden">
       <div class="sec"><b id="appsTitle" data-i18n="sec_apps" style="font-weight:650">Per-App Stealth</b> <span id="appCnt"></span></div>
       <input id="appSearch" class="srch" type="search" placeholder="Search package (e.g. bank, duck, momo)…">
-      <div class="seg" id="appFilters">
+      <div class="seg seg4" id="appFilters">
         <div class="seg-thumb" id="appThumb"></div>
         <button class="on" data-af="user" data-idx="0" data-i18n="af_user" type="button">User</button>
         <button data-af="sys" data-idx="1" data-i18n="af_sys" type="button">System</button>
         <button data-af="on" data-idx="2" data-i18n="af_on" type="button">Hidden</button>
+        <button data-af="soft" data-idx="3" data-i18n="af_soft" type="button">Games</button>
+      </div>
+      <div class="acts">
+        <button id="autoHideBtn" class="btn p" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <span data-i18n="btn_autohide">Auto-Hide</span>
+        </button>
+        <button id="clrAppsBtn" class="btn" type="button">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <span data-i18n="btn_clr_apps">Clear</span>
+        </button>
       </div>
       <div id="appList" class="sheet">
         <div class="row"><div class="rn" data-i18n="loading">Loading…</div></div>
@@ -623,16 +597,33 @@
   <script>
     const CONF = '/data/adb/nekozygisk/neko.conf';
     const APPS_CONF = '/data/adb/nekozygisk/stealth_apps.txt';
+    const SOFT_CONF = '/data/adb/nekozygisk/soft_apps.txt';
     const $ = id => document.getElementById(id);
     let seq = 0, st = null, lt = null, auto = true, logFilter = 'all';
     let rebConfirm = 0, rebTimer = null, lastDiag = {};
-    let userPkgs = [], sysPkgs = [], pkgLabels = {}, stealthSet = new Set(), appFilter = 'user', appsLoaded = false, sysLoaded = false;
+    let userPkgs = [], sysPkgs = [], pkgLabels = {}, stealthSet = new Set(), softSet = new Set(), appFilter = 'user', appsLoaded = false, sysLoaded = false;
 
     const PRESETS = {
       balance: { ZERO_IPC: true,  DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: true,  VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: true,  STRICT_STEALTH: false, KEEP_KSU_UMOUNT: false, WHITELIST_MODE: false, ANTI_BOOTLOOP: true },
       max:     { ZERO_IPC: true,  DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: true,  VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: true,  STRICT_STEALTH: true,  KEEP_KSU_UMOUNT: true,  WHITELIST_MODE: true,  ANTI_BOOTLOOP: true },
+      game:    { ZERO_IPC: true,  DETACH_INIT: true,  ANON_MAPS: false, WIPE_ELF: false, VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: true,  STRICT_STEALTH: false, KEEP_KSU_UMOUNT: true,  WHITELIST_MODE: false, ANTI_BOOTLOOP: true },
       compat:  { ZERO_IPC: false, DETACH_INIT: true,  ANON_MAPS: true,  WIPE_ELF: false, VMA_SCRUB: true,  ENV_SCRUB: true,  FD_SCRUB: false, STRICT_STEALTH: false, KEEP_KSU_UMOUNT: false, WHITELIST_MODE: false, ANTI_BOOTLOOP: true }
     };
+    const OTA_URL = 'https://raw.githubusercontent.com/uivie/NekoZygisk/main/update.json';
+    const CUR_VER_CODE = 690;
+    const GAME_PKGS = [
+      'com.tencent.ig','com.pubg.krmobile','com.vng.pubgmobile','com.rekoo.pubgm','com.pubg.imobile',
+      'com.activision.callofduty.shooter','com.axlebolt.standoff2','com.garena.game.df',
+      'com.proximabeta.mf.uamo','com.miHoYo.GenshinImpact','com.kurogame.wutheringwaves'
+    ];
+    const AUTO_HIDE_PKGS = [
+      'io.github.vvb2060.mahoshojo','io.github.vvb2060.keyattestation','com.reveny.nativecheck',
+      'icu.nullptr.nativetest','io.github.huskydg.memorydetector','com.byxiaorun.detector',
+      'com.zhenxi.hunter','com.henrikherzig.playintegritychecker','gr.nikolasspyr.integritycheck',
+      'com.tencent.ig','com.pubg.krmobile','com.vng.pubgmobile','com.rekoo.pubgm','com.pubg.imobile',
+      'com.activision.callofduty.shooter','com.axlebolt.standoff2','com.garena.game.df',
+      'com.proximabeta.mf.uamo','com.miHoYo.GenshinImpact','com.kurogame.wutheringwaves'
+    ];
 
     const LOG_TAGS = {
       all:    'NekoZygisk:V zygisk-core64:I zygiskd64:I CustomMyKeymint:I TEESimulator:I LSPosed:I Vector:I',
@@ -663,52 +654,16 @@
       });
     }
 
-    /* iOS 26 Hold & Magnetic Liquid Stretch on EVERY UI element */
-    let dragEl = null, sx = 0, sy = 0;
-    document.addEventListener('pointerdown', e => {
-      const el = e.target.closest('.hero-ico,.tico,.rico,.brand,.hero,.tile,.row,.btn,.nb,.chip,.lang,.dots,.seg,.srch,.log');
-      if (!el) return;
-      dragEl = el; sx = e.clientX; sy = e.clientY;
-      el.style.animation = 'none';
-      el.classList.remove('pull-back');
-      el.classList.add('pulling');
-      el.style.transform = 'scale(1.05, 0.95)';
-    });
-    document.addEventListener('pointermove', e => {
-      if (!dragEl) return;
-      const dx = e.clientX - sx, dy = e.clientY - sy;
-      const max = 14;
-      const tx = Math.max(-max, Math.min(max, dx * 0.24));
-      const ty = Math.max(-max, Math.min(max, dy * 0.24));
-      const sx2 = 1 + Math.min(0.08, Math.abs(tx) * 0.0055) - Math.min(0.03, Math.abs(ty) * 0.002);
-      const sy2 = 1 + Math.min(0.08, Math.abs(ty) * 0.0055) - Math.min(0.03, Math.abs(tx) * 0.002);
-      dragEl.style.transform = `translate3d(${tx.toFixed(1)}px,${ty.toFixed(1)}px,0) scale(${sx2.toFixed(3)},${sy2.toFixed(3)})`;
-    });
-    function endPull() {
-      if (!dragEl) return;
-      const el = dragEl; dragEl = null;
-      el.classList.remove('pulling');
-      el.classList.add('pull-back');
-      el.style.transform = '';
-      setTimeout(() => el.classList.remove('pull-back'), 480);
-    }
-    document.addEventListener('pointerup', endPull);
-    document.addEventListener('pointercancel', endPull);
-
-    document.addEventListener('change', e => {
-      if (e.target.matches('.sw input')) {
-        popEl(e.target.closest('.sw'), 'jelly-anim');
-        const row = e.target.closest('.row');
-        popEl(row && row.querySelector('.rico,.aico'), 'ico-pop');
-      }
-    });
+    /* Minimalist mode: native touch/scroll without magnetic stretch */
 
     /* i18n (EN / RU / UA) */
     const I18N = {
       en: {
         sec_env:'Environment', lbl_root:'Root Manager',
         sec_mods:'Zygisk Modules', loading:'Loading…', btn_ref:'Refresh', btn_reb:'Reboot',
-        sec_preset:'Stealth Preset', p_bal:'Balanced', p_max:'Maximum', p_com:'Compatibility',
+        sec_preset:'Stealth Preset', p_bal:'Balanced', p_max:'Max', p_game:'Gaming', p_com:'Compat',
+        btn_autohide:'Auto-Hide', btn_clr_apps:'Clear', autohide_add:'Added', autohide_none:'All games & detectors already hidden',
+        clr_apps_ok:'Stealth list cleared', ota_chk:'Checking update…', ota_ok:'Up to date', ota_new:'Update available', ota_err:'Update check failed',
         autosave:'auto-save', sec_adv:'Advanced (Memory & Core)', n_zipc:'Zero-IPC Stealth', d_zipc:'No daemon IPC for hidden apps', d_det:'Detach ptrace after injection',
         n_anon:'Anonymous Memory', d_anon:'Hide module paths in maps',
         n_elf:'ELF Header Wipe', d_elf:'Zero \\x7fELF & remove rwxp',
@@ -724,8 +679,8 @@
         btn_exp_cfg:'Export', btn_imp_cfg:'Import',
         cfg_exp_ok:'Saved to Download/NekoZygisk-config.txt', cfg_imp_ok:'Config imported · reboot to apply',
         cfg_imp_nf:'Put NekoZygisk-config.txt in Download/',
-        sec_apps:'Per-App Stealth', sec_apps_wl:'Whitelist (Allowed Apps)', allowed_cnt:'allowed', srch:'Search package (e.g. bank, duck, momo)…',
-        af_user:'User', af_sys:'System', af_on:'Hidden', lf_all:'All', lf_cr:'Crashes',
+        sec_apps:'Per-App Stealth', sec_apps_wl:'Whitelist (Allowed Apps)', sec_apps_soft:'Per-App Soft (Games)', allowed_cnt:'allowed', soft_cnt:'soft', srch:'Search package (e.g. bank, duck, momo)…',
+        af_user:'User', af_sys:'System', af_on:'Hidden', af_soft:'Games', soft_saved:'Soft/Game list saved · reboot to apply', lf_all:'All', lf_cr:'Crashes',
         btn_pause:'Pause', btn_resume:'Resume', btn_clr:'Clear', btn_rep:'Report',
         tab_0:'Status', tab_2:'Hide', tab_3:'Logs',
         st_ok:'NekoZygisk Active', st_bad:'Daemon Not Running',
@@ -741,7 +696,9 @@
       ru: {
         sec_env:'Среда', lbl_root:'Рут-менеджер',
         sec_mods:'Zygisk-модули', loading:'Загрузка…', btn_ref:'Обновить', btn_reb:'Ребут',
-        sec_preset:'Пресет скрытия', p_bal:'Баланс', p_max:'Максимум', p_com:'Совместимость',
+        sec_preset:'Пресет скрытия', p_bal:'Баланс', p_max:'Макс', p_game:'Игры', p_com:'Совм.',
+        btn_autohide:'Авто-скрытие', btn_clr_apps:'Очистить', autohide_add:'Добавлено', autohide_none:'Все игры и детекторы уже скрыты',
+        clr_apps_ok:'Список скрытия очищен', ota_chk:'Проверка обновы…', ota_ok:'Актуальная версия', ota_new:'Доступна обнова', ota_err:'Не удалось проверить',
         autosave:'автосохранение', sec_adv:'Дополнительно (Память и ядро)', n_zipc:'Zero-IPC скрытие', d_zipc:'Не будить демон для скрытых приложений', d_det:'Отключать ptrace после инжекта',
         n_anon:'Анонимная память', d_anon:'Скрывать пути модулей в maps',
         n_elf:'Очистка ELF', d_elf:'Затирать \\x7fELF и убирать rwxp',
@@ -757,8 +714,8 @@
         btn_exp_cfg:'Экспорт', btn_imp_cfg:'Импорт',
         cfg_exp_ok:'Сохранено в Download/NekoZygisk-config.txt', cfg_imp_ok:'Конфиг импортирован · перезагрузи телефон',
         cfg_imp_nf:'Положи NekoZygisk-config.txt в Download/',
-        sec_apps:'Скрытие по приложениям', sec_apps_wl:'Белый список (разрешённые)', allowed_cnt:'разрешено', srch:'Поиск пакета (например, bank, duck, momo)…',
-        af_user:'Пользовательские', af_sys:'Системные', af_on:'Скрытые', lf_all:'Все', lf_cr:'Краши',
+        sec_apps:'Скрытие по приложениям', sec_apps_wl:'Белый список (разрешённые)', sec_apps_soft:'Мягкий режим (Игры)', allowed_cnt:'разрешено', soft_cnt:'игр', srch:'Поиск пакета (например, bank, duck, momo)…',
+        af_user:'Юзерские', af_sys:'Системные', af_on:'Скрытые', af_soft:'Игры', soft_saved:'Список игр сохранён · применится после ребута', lf_all:'Все', lf_cr:'Краши',
         btn_pause:'Пауза', btn_resume:'Дальше', btn_clr:'Очистить', btn_rep:'Отчёт',
         tab_0:'Статус', tab_2:'Скрыть', tab_3:'Логи',
         st_ok:'NekoZygisk активен', st_bad:'Демон не запущен',
@@ -774,7 +731,9 @@
       uk: {
         sec_env:'Середовище', lbl_root:'Рут-менеджер',
         sec_mods:'Zygisk-модулі', loading:'Завантаження…', btn_ref:'Оновити', btn_reb:'Ребут',
-        sec_preset:'Пресет приховування', p_bal:'Баланс', p_max:'Максимум', p_com:'Сумісність',
+        sec_preset:'Пресет приховування', p_bal:'Баланс', p_max:'Макс', p_game:'Ігри', p_com:'Сумісн.',
+        btn_autohide:'Авто-сховати', btn_clr_apps:'Очистити', autohide_add:'Додано', autohide_none:'Усі ігри та детектори вже сховані',
+        clr_apps_ok:'Список очищено', ota_chk:'Перевірка оновлення…', ota_ok:'Актуальна версія', ota_new:'Доступне оновлення', ota_err:'Помилка перевірки',
         autosave:'автозбереження', sec_adv:'Додатково (Памʼять і ядро)', n_zipc:'Zero-IPC приховування', d_zipc:'Не будити демон для прихованих додатків', d_det:'Відключати ptrace після інжекту',
         n_anon:'Анонімна памʼять', d_anon:'Ховати шляхи модулів у maps',
         n_elf:'Очищення ELF', d_elf:'Затирати \\x7fELF і прибирати rwxp',
@@ -790,8 +749,8 @@
         btn_exp_cfg:'Експорт', btn_imp_cfg:'Імпорт',
         cfg_exp_ok:'Збережено в Download/NekoZygisk-config.txt', cfg_imp_ok:'Конфіг імпортовано · перезавантаж телефон',
         cfg_imp_nf:'Поклади NekoZygisk-config.txt у Download/',
-        sec_apps:'Приховування по додатках', sec_apps_wl:'Білий список (дозволені)', allowed_cnt:'дозволено', srch:'Пошук пакета (напр. bank, duck, momo)…',
-        af_user:'Користувацькі', af_sys:'Системні', af_on:'Приховані', lf_all:'Усі', lf_cr:'Краші',
+        sec_apps:'Приховування по додатках', sec_apps_wl:'Білий список (дозволені)', sec_apps_soft:'Мʼякий режим (Ігри)', allowed_cnt:'дозволено', soft_cnt:'ігор', srch:'Пошук пакета (напр. bank, duck, momo)…',
+        af_user:'Юзерські', af_sys:'Системні', af_on:'Приховані', af_soft:'Ігри', soft_saved:'Список ігор збережено · запрацює після ребуту', lf_all:'Усі', lf_cr:'Краші',
         btn_pause:'Пауза', btn_resume:'Далі', btn_clr:'Очистити', btn_rep:'Звіт',
         tab_0:'Статус', tab_2:'Сховати', tab_3:'Логи',
         st_ok:'NekoZygisk активний', st_bad:'Демон не запущено',
@@ -834,10 +793,10 @@
       if (th === 'amethyst') document.documentElement.removeAttribute('data-theme');
       else document.documentElement.setAttribute('data-theme', th);
       dots.forEach(d => d.classList.toggle('on', d.dataset.t === th));
-      try { localStorage.setItem('neko_theme_v2', th); } catch (_) {}
+      try { localStorage.setItem('neko_theme_v3', th); } catch (_) {}
     }
     dots.forEach(d => d.addEventListener('click', () => { setTheme(d.dataset.t); popEl(d, 'jelly-anim'); shineHero(); }));
-    try { setTheme(localStorage.getItem('neko_theme_v2') || 'amethyst'); } catch (_) { setTheme('amethyst'); }
+    try { setTheme(localStorage.getItem('neko_theme_v3') || 'ice'); } catch (_) { setTheme('ice'); }
 
     /* Tabs */
     const nbs = [...document.querySelectorAll('.nb')];
@@ -903,7 +862,7 @@
     async function load() {
       try {
         const raw = await sh(`
-          ver="$(grep '^version=' /data/adb/modules/nekozygisk/module.prop /data/adb/modules/zygisksu/module.prop 2>/dev/null | head -n1 | cut -d= -f2)"
+          ver="$(grep -h '^version=' /data/adb/modules/nekozygisk/module.prop /data/adb/modules/zygisksu/module.prop 2>/dev/null | head -n 1 | cut -d= -f2)"
           abi="$(getprop ro.product.cpu.abi 2>/dev/null)"
           kern="$(uname -r 2>/dev/null)"
           sel="$(getenforce 2>/dev/null || echo Unknown)"
@@ -948,7 +907,7 @@
         lastDiag = { kv, conf: (c || '').trim(), mods: (m || '').trim() };
 
         const mods = (m || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
-        const verShort = (kv.VER || '1.3').split(' ')[0];
+        const verShort = (kv.VER || '2.0').split(' ')[0];
         $('ver').textContent = verShort;
 
         const safeMode = kv.SAFE === '1';
@@ -1071,6 +1030,8 @@
             cat ${CONF} 2>/dev/null || true
             echo "[APPS]"
             cat ${APPS_CONF} 2>/dev/null || true
+            echo "[SOFT]"
+            cat ${SOFT_CONF} 2>/dev/null || true
           } > "${CFG_EXPORT_PATH}"
           chmod 664 "${CFG_EXPORT_PATH}" 2>/dev/null || true
           cat "${CFG_EXPORT_PATH}"
@@ -1089,8 +1050,9 @@
           awk '/^\\[CONF\\]/{m=1;next} /^\\[APPS\\]/{m=2;next} m==1 && /^[A-Z_]+=[01]$/{print}' "${CFG_EXPORT_PATH}" > ${CONF}
           pm list packages 2>/dev/null | sed 's/^package://' > /data/local/tmp/.neko_inst
           awk 'NR==FNR{inst[$1]=1;next} /^\\[APPS\\]/{m=1;next} /^\\[/{m=0} m==1 && /^[a-zA-Z0-9._-]+$/ && ($1 in inst){print $1}' /data/local/tmp/.neko_inst "${CFG_EXPORT_PATH}" > ${APPS_CONF}
+          awk 'NR==FNR{inst[$1]=1;next} /^\\[SOFT\\]/{m=1;next} /^\\[/{m=0} m==1 && /^[a-zA-Z0-9._-]+$/ && ($1 in inst){print $1}' /data/local/tmp/.neko_inst "${CFG_EXPORT_PATH}" > ${SOFT_CONF}
           rm -f /data/local/tmp/.neko_inst
-          chmod 644 ${CONF} ${APPS_CONF}
+          chmod 644 ${CONF} ${APPS_CONF} ${SOFT_CONF}
           echo "OK"
         `);
         if (res.trim() === 'NOT_FOUND') { snack(t('cfg_imp_nf')); return; }
@@ -1120,10 +1082,12 @@
 
     async function loadApps() {
       try {
-        const raw = await sh(`pm list packages -3 2>/dev/null | sed 's/^package://' | sort; echo "---S---"; cat ${APPS_CONF} 2>/dev/null || true`);
-        const [pPart, sPart] = raw.split('---S---');
+        const raw = await sh(`pm list packages -3 2>/dev/null | sed 's/^package://' | sort; echo "---S---"; cat ${APPS_CONF} 2>/dev/null || true; echo "---G---"; cat ${SOFT_CONF} 2>/dev/null || true`);
+        const [pPart, restPart] = raw.split('---S---');
+        const [sPart, gPart] = (restPart || '').split('---G---');
         userPkgs = (pPart || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
         stealthSet = new Set((sPart || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean));
+        softSet = new Set((gPart || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean));
         fetchLabelsFor(userPkgs);
         appsLoaded = true;
         renderApps();
@@ -1143,11 +1107,19 @@
       } catch (e) { snack('Error: ' + e.message); }
     }
 
-    async function saveStealthApps() {
+    async function saveStealthApps(silent) {
       const data = [...stealthSet].sort().join('\\n');
       try {
         await sh(`mkdir -p /data/adb/nekozygisk; printf '${data ? data + '\\n' : ''}' > ${APPS_CONF}; chmod 644 ${APPS_CONF}`);
-        snack(t('apps_saved'));
+        if (!silent) snack(t('apps_saved'));
+      } catch (e) { snack('Error: ' + e.message); }
+    }
+
+    async function saveSoftApps() {
+      const data = [...softSet].sort().join('\\n');
+      try {
+        await sh(`mkdir -p /data/adb/nekozygisk; printf '${data ? data + '\\n' : ''}' > ${SOFT_CONF}; chmod 644 ${SOFT_CONF}`);
+        snack(t('soft_saved'));
       } catch (e) { snack('Error: ' + e.message); }
     }
 
@@ -1157,6 +1129,8 @@
 
     function renderApps() {
       const q = ($('appSearch').value || '').trim().toLowerCase();
+      const isSoft = appFilter === 'soft';
+      const activeSet = isSoft ? softSet : stealthSet;
       const pool = appFilter === 'sys' ? sysPkgs
                  : appFilter === 'on' ? [...stealthSet]
                  : userPkgs;
@@ -1165,33 +1139,95 @@
         const lbl = (pkgLabels[p] || '').toLowerCase();
         return p.toLowerCase().includes(q) || lbl.includes(q);
       });
-      list.sort((a, b) => (stealthSet.has(b) - stealthSet.has(a)) || (pkgLabels[a] || a).localeCompare(pkgLabels[b] || b));
+      list.sort((a, b) => (activeSet.has(b) - activeSet.has(a)) || (pkgLabels[a] || a).localeCompare(pkgLabels[b] || b));
       const isWl = $('f_WHITELIST_MODE')?.checked;
-      if ($('appsTitle')) $('appsTitle').textContent = t(isWl ? 'sec_apps_wl' : 'sec_apps');
-      $('appCnt').textContent = `${stealthSet.size} ${t(isWl ? 'allowed_cnt' : 'hidden_cnt')}`;
+      if ($('appsTitle')) $('appsTitle').textContent = t(isSoft ? 'sec_apps_soft' : isWl ? 'sec_apps_wl' : 'sec_apps');
+      $('appCnt').textContent = isSoft
+        ? `${softSet.size} ${t('soft_cnt')}`
+        : `${stealthSet.size} ${t(isWl ? 'allowed_cnt' : 'hidden_cnt')}`;
       if (!list.length) {
         $('appList').innerHTML = `<div class="row"><div class="rn">${t('no_apps')}</div></div>`;
         return;
       }
       $('appList').innerHTML = list.slice(0, 150).map(pkg => {
-        const on = stealthSet.has(pkg);
+        const on = activeSet.has(pkg);
         const title = pkgLabels[pkg] || pkg.split('.').pop();
         const ch = (title[0] || '?').toUpperCase();
         return `<label class="row"><div class="rl"><div class="aico"><img src="ksu://icon/${encodeURIComponent(pkg)}" loading="lazy" alt="" onerror="this.parentNode.textContent='${esc(ch)}'"></div><div class="rt"><div class="rn">${esc(title)}</div><div class="rd">${esc(pkg)}</div></div></div><span class="sw"><input type="checkbox" data-pkg="${esc(pkg)}" ${on ? 'checked' : ''}><span class="tr"></span></span></label>`;
       }).join('');
       document.querySelectorAll('#appList input[data-pkg]').forEach(inp => {
         inp.addEventListener('change', () => {
-          if (inp.checked) stealthSet.add(inp.dataset.pkg);
-          else stealthSet.delete(inp.dataset.pkg);
-          const isWl = $('f_WHITELIST_MODE')?.checked;
-          if ($('appsTitle')) $('appsTitle').textContent = t(isWl ? 'sec_apps_wl' : 'sec_apps');
-          $('appCnt').textContent = `${stealthSet.size} ${t(isWl ? 'allowed_cnt' : 'hidden_cnt')}`;
-          saveStealthApps();
+          const pkg = inp.dataset.pkg;
+          if (isSoft) {
+            if (inp.checked) { softSet.add(pkg); stealthSet.add(pkg); saveStealthApps(true); }
+            else softSet.delete(pkg);
+            $('appCnt').textContent = `${softSet.size} ${t('soft_cnt')}`;
+            saveSoftApps();
+          } else {
+            if (inp.checked) stealthSet.add(pkg);
+            else stealthSet.delete(pkg);
+            const isWl2 = $('f_WHITELIST_MODE')?.checked;
+            if ($('appsTitle')) $('appsTitle').textContent = t(isWl2 ? 'sec_apps_wl' : 'sec_apps');
+            $('appCnt').textContent = `${stealthSet.size} ${t(isWl2 ? 'allowed_cnt' : 'hidden_cnt')}`;
+            saveStealthApps(false);
+          }
         });
       });
     }
 
     $('appSearch').addEventListener('input', renderApps);
+    $('ver').addEventListener('click', async () => {
+      popEl($('ver'), 'jelly-anim');
+      snack(t('ota_chk'));
+      try {
+        const res = await fetch(`${OTA_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        const data = await res.json();
+        if (Number(data.versionCode) > CUR_VER_CODE) snack(`${t('ota_new')}: v${data.version}`);
+        else snack(`${t('ota_ok')} (v${data.version || '2.0'})`);
+      } catch (_) { snack(t('ota_err')); }
+    });
+    $('autoHideBtn').addEventListener('click', () => {
+      popEl($('autoHideBtn'));
+      const inst = new Set(userPkgs);
+      let added = 0;
+      if (appFilter === 'soft') {
+        GAME_PKGS.forEach(p => { if (inst.has(p) && !softSet.has(p)) { softSet.add(p); stealthSet.add(p); added++; } });
+        if (added > 0) { renderApps(); saveStealthApps(true); saveSoftApps(); snack(`${t('autohide_add')}: +${added}`); }
+        else snack(t('autohide_none'));
+      } else {
+        AUTO_HIDE_PKGS.forEach(p => { if (inst.has(p) && !stealthSet.has(p)) { stealthSet.add(p); added++; } });
+        if (added > 0) { renderApps(); saveStealthApps(false); snack(`${t('autohide_add')}: +${added}`); }
+        else snack(t('autohide_none'));
+      }
+    });
+    let clrAppsConfirm = 0, clrAppsTimer = null, clrAppsOrig = '';
+    $('clrAppsBtn').addEventListener('click', () => {
+      const btn = $('clrAppsBtn');
+      popEl(btn);
+      if (clrAppsConfirm !== 1) {
+        clrAppsConfirm = 1;
+        clrAppsOrig = btn.innerHTML;
+        btn.textContent = t('confirm');
+        btn.classList.add('d');
+        clearTimeout(clrAppsTimer);
+        clrAppsTimer = setTimeout(() => { clrAppsConfirm = 0; btn.innerHTML = clrAppsOrig; btn.classList.remove('d'); }, 3000);
+        return;
+      }
+      clrAppsConfirm = 0;
+      clearTimeout(clrAppsTimer);
+      btn.innerHTML = clrAppsOrig;
+      btn.classList.remove('d');
+      if (appFilter === 'soft') {
+        softSet.clear();
+        renderApps();
+        saveSoftApps();
+      } else {
+        stealthSet.clear();
+        renderApps();
+        saveStealthApps(false);
+      }
+      snack(t('clr_apps_ok'));
+    });
     document.querySelectorAll('#appFilters button').forEach(ch => {
       ch.addEventListener('click', async () => {
         document.querySelectorAll('#appFilters button').forEach(x => x.classList.remove('on'));
@@ -1233,7 +1269,7 @@
     $('expLog').addEventListener('click', async () => {
       const k = lastDiag.kv || {};
       const report = [
-        `=== NekoZygisk ${k.VER || '1.3'} Diagnostic ===`,
+        `=== NekoZygisk ${k.VER || '2.0'} Diagnostic ===`,
         `ABI=${k.ABI || '?'} | Kernel=${k.KERN || '?'} | SELinux=${k.SEL || '?'}`,
         `init TracerPid=${k.TPID || '?'} | Root=${k.RMGR || '?'} | SUSFS=${k.SUS || '?'}`,
         '', '--- neko.conf ---', lastDiag.conf || '(default)',
